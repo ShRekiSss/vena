@@ -1675,34 +1675,39 @@ static void draw(int s)
     }
     if (s == S_SPLASH) {                          /* the power-on splash (main.c, before the UI): its lines, the version
                                                    * shown FELUCCA_VERSION (run_tests.sh: src/felucca.c's) */
-        static const char WANT[] = "Felucca|" FELUCCA_VERSION "|H\xFCgelton Instruments|with community";
+        static const char WANT[] = "VENA|1.0|ANAL AUDIO x FM-1|FREE FW  poka chto";
         splash_seen[0] = 0;
         in_splash = 1;
         draw_splash();
         in_splash = 0;
-        {   /* the square whole on the screen (176 x 176 at 32,32, more than the canvas): its edges and square corners
-             * RAISE, BG just outside; its text's ink 16 px in from the left and the top (the bottom: AL_B, the hook) */
-            const int32_t q0 = 32, q1 = 32 + 176 - 1;
-            uint16_t bg = host_screen[0], ra = host_screen[(uint32_t)(q0 + 1) * 240u + (uint32_t)q0 + 1];
-            int32_t i, x, y, ix = 999, iy = 999, bad = ra == bg;
-            for (i = q0 - 1; i <= q1 + 1; i++) {
-                int32_t in = i >= q0 && i <= q1;
-                bad |= host_screen[(uint32_t)(q0 - 1) * 240u + (uint32_t)i] != bg || host_screen[(uint32_t)(q1 + 1) * 240u + (uint32_t)i] != bg
-                    || host_screen[(uint32_t)i * 240u + (uint32_t)(q0 - 1)] != bg || host_screen[(uint32_t)i * 240u + (uint32_t)(q1 + 1)] != bg;
-                if (in)
-                    bad |= host_screen[(uint32_t)q0 * 240u + (uint32_t)i] != ra || host_screen[(uint32_t)q1 * 240u + (uint32_t)i] != ra
-                        || host_screen[(uint32_t)i * 240u + (uint32_t)q0] != ra || host_screen[(uint32_t)i * 240u + (uint32_t)q1] != ra;
-            }
-            for (y = q0; y <= q1; y++)
-                for (x = q0; x <= q1; x++)
-                    if (host_screen[(uint32_t)y * 240u + (uint32_t)x] != ra) {
-                        if (x - q0 < ix) ix = x - q0;
-                        if (y - q0 < iy) iy = y - q0;
-                    }
-            if (bad || ix != 16 || iy != 16) {
-                if (rep) fprintf(rep, "FIND %-26s the splash square not whole (edges %s) or its text not 16 px in (left %d, top %d)\n",
-                                 cur_name, bad ? "off" : "ok", (int)ix, (int)iy);
+        {   /* the fork's splash: T_BG behind, the 32 x 32 one-bit skull at 104,32, four centred text bands */
+            static const struct { int32_t y0, y1; const char *what; } BAND[4] = {
+                {76, 111, "VENA"}, {118, 137, "1.0"}, {146, 161, "ANAL AUDIO x FM-1"}, {176, 191, "FREE FW"}};
+            uint32_t i, x, y, ink = 0;
+            if (swap16(host_screen[0]) != T_BG) {
+                if (rep) fprintf(rep, "FIND %-26s the splash background is not T_BG\n", cur_name);
                 nfind++;
+            }
+            for (y = 32; y < 64; y++)
+                for (x = 104; x < 136; x++)
+                    ink += swap16(host_screen[y * 240u + x]) != T_BG;
+            if (ink < 256u) {
+                if (rep) fprintf(rep, "FIND %-26s the splash skull is missing (%u ink px)\n", cur_name, ink);
+                nfind++;
+            }
+            for (i = 0; i < 4; i++) {
+                int32_t x0 = 999, x1 = -1;
+                for (y = (uint32_t)BAND[i].y0; y < (uint32_t)BAND[i].y1; y++)
+                    for (x = 0; x < 240; x++)
+                        if (swap16(host_screen[y * 240u + x]) != T_BG) {
+                            if ((int32_t)x < x0) x0 = (int32_t)x;
+                            if ((int32_t)x > x1) x1 = (int32_t)x;
+                        }
+                if (x1 < x0 || x1 - x0 < 8 || x0 - (239 - x1) > 2 || (239 - x1) - x0 > 2) {
+                    if (rep) fprintf(rep, "FIND %-26s the splash line '%s' missing or not centred (x %d..%d)\n",
+                                     cur_name, BAND[i].what, (int)x0, (int)x1);
+                    nfind++;
+                }
             }
         }
         if (strcmp(splash_seen, WANT)) {

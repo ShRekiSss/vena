@@ -1353,40 +1353,48 @@ static void draw_columns(void)
 }
 
 
-/* The power-on splash (main.c fm1_main, web/emu felucca_web.c; 1.1.5): a RAISE square centred on the screen, square
- * corners (in every style; LINE too: RAISE from the palette's SURF), in it in AF_M, the ink SPL_PAD in from the left:
- * at the top the name and the version, the first line's capitals' top SPL_PAD down; at the bottom the maker and
- * "with community", the last line's capitals' bottom (its baseline) SPL_PAD up from the square's bottom. Both
- * margins are measured to the capitals (the descender of "community" hangs into the bottom one, as off a baseline).
- * The square (176 x 176) is more than the canvas (CV_MAX, 240 x 124): it is filled straight on the screen and its
- * two text bands drawn on it as canvases, the top one from the square's top edge, the bottom one to its bottom edge.
- * In the saved palette (settings_init before it) */
-#define SPL_SQ 176                                  /* the square (even: centred exactly) */
-#define SPL_X0 ((240u - SPL_SQ) / 2u)               /* its top-left on the screen (x and y) */
-#define SPL_PAD 16                                  /* the text's inset: left (its ink), top and bottom (the capitals) */
-#define SPL_PITCH 20                                /* line to line */
-static const char *const SPLASH_LINES[] = {"Felucca", FELUCCA_VERSION, "H\xFCgelton Instruments", "with community"};
-/* a band of two lines, h tall, at y on the screen: the first line's top at ly; the two lines' capitals declared
- * against al0..al1 (mode: AL_V the band centred there, AL_B the last baseline on al1) */
-static void splash_band(uint32_t y, uint32_t h, int32_t ly, const char *const *l, uint32_t mode, int32_t al0,
-                        int32_t al1, const char *tag)
+/* The power-on splash (main.c fm1_main, web/emu felucca_web.c): ВЕНА 1.0, the personal fork's name screen: a
+ * 32 x 32 one-bit skull (no PNG decoder, 128 B of rows), the name in AF_L, the version in AF_M, the maker line
+ * and a sticker in AF_S, centred on the background of the saved palette (settings_init before it). ASCII only:
+ * the raster font has no Cyrillic (tools/gen_aa_font.py). 1.5 s in main.c. */
+static const uint32_t SPLASH_SKULL[32] = {
+    0x00000000, 0x00000000, 0x00000000, 0x000FF000, 0x003FFC00, 0x00FFFF00, 0x01FFFF80, 0x03FFFFC0,
+    0x03FFFFC0, 0x0707F060, 0x0703E060, 0x0601C020, 0x0E01C030, 0x0E01C030, 0x0E01C030, 0x0603E020,
+    0x07026060, 0x07CE79E0, 0x03FC3FC0, 0x03FC3FC0, 0x01FE7F80, 0x00FFFF00, 0x00400200, 0x004CCE00,
+    0x004CCE00, 0x004CCE00, 0x004CCE00, 0x003FFC00, 0x003FFC00, 0x000FF000, 0x00000000, 0x00000000,
+};
+static void splash_skull(int32_t x0, int32_t y0, uint16_t c)
 {
-    cv_begin(SPL_SQ, h, T_RAISE);
-    GFX_HOOK_ALIGN(0, al0, 0, al1, mode | AL_N(2), tag);
-    cv_text_on(SPL_PAD, ly, &AF_M, l[0], T_TEXT, T_RAISE);
-    cv_text_on(SPL_PAD, ly + SPL_PITCH, &AF_M, l[1], T_TEXT, T_RAISE);
-    cv_blit(SPL_X0, y);
+    int32_t y;
+    for (y = 0; y < 32; y++) {
+        uint32_t row = SPLASH_SKULL[y], x = 0;
+        while (x < 32u) {
+            uint32_t s;
+            if (!(row & (1u << (31u - x)))) {
+                x++;
+                continue;
+            }
+            for (s = x; x < 32u && (row & (1u << (31u - x))); x++)
+                ;
+            lcd_fill(x0 + (int32_t)s, y0 + y, x - s, 1, c);
+        }
+    }
+}
+static void splash_text(int32_t y, const aafont_t *f, const char *s, uint16_t c)
+{
+    int32_t w = text_w(f, s);
+    cv_begin((uint32_t)w, f->h, T_BG);
+    cv_text_on(0, 0, f, s, c, T_BG);
+    cv_blit((240u - (uint32_t)w) / 2u, (uint32_t)y);
 }
 static void draw_splash(void)
 {
-    int32_t h = SPL_PAD - AF_M_CAP_Y + SPL_PITCH + AF_M.h;     /* a band: its two lines, the descenders in */
-    int32_t lb = h - SPL_PAD - AF_M_CAP_H - AF_M_CAP_Y;         /* the bottom band's last line: its top */
     lcd_fill(0, 0, 240, 240, T_BG);
-    lcd_fill(SPL_X0, SPL_X0, SPL_SQ, SPL_SQ, T_RAISE);
-    splash_band(SPL_X0, (uint32_t)h, SPL_PAD - AF_M_CAP_Y, SPLASH_LINES, AL_V, SPL_PAD,
-                SPL_PAD + SPL_PITCH + AF_M_CAP_H, "splash name + version SPL_PAD from the top");
-    splash_band(SPL_X0 + SPL_SQ - (uint32_t)h, (uint32_t)h, lb - SPL_PITCH, SPLASH_LINES + 2, AL_B, 0, h - SPL_PAD,
-                "splash maker's baseline SPL_PAD from the bottom");
+    splash_skull(104, 32, T_TEXT);
+    splash_text(76, &AF_L, "VENA", T_TEXT);
+    splash_text(118, &AF_M, "1.0", T_THEME);
+    splash_text(146, &AF_S, "ANAL AUDIO x FM-1", T_MID);
+    splash_text(176, &AF_S, "FREE FW  poka chto", T_DIM);
     lcd_sync();
 }
 
