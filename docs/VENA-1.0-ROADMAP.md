@@ -329,7 +329,10 @@ Felucca: 32 пользовательских слота. Заполняем вс
 - ✅ 6 категорий (KICK/BASS/LEAD/SCRATCH/FX/KIT): видны в шапке и на PATCH;
 - ✅ 4 проекта `BAZUKI&CHIPSY` / `VENA LIVE` / `DIGI CORE` / `SCRATCH LAB`,
   переключение K4 на странице PATCH (темп + паттерн + стартовый пресет);
-- ✅ установщик-лаунчер `tools/vena_launcher.py` + `INSTALL-RU.md`.
+- ✅ установщик-лаунчер: `VENA-Flash.exe` (собран PyInstaller, ~10.5 МБ,
+  без Python на машине пользователя), исходник `tools/vena_launcher.py`,
+  пересборка `tools/build_exe.py`, инструкция `INSTALL-RU.md`;
+- ✅ превью экранов `docs/screens/*.png` (рендер по координатам `app.c`).
 
 Честные отклонения от документа (ограничения базы ANALMECH, а не роадмапа):
 

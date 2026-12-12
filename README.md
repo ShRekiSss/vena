@@ -7,6 +7,15 @@
 
 Сделано по `docs/VENA-1.0-ROADMAP.md` (Phase 2 — форк на fm1-base / felucca-bsp).
 
+![VENA 1.0: boot](docs/screens/boot.png)
+
+| HOME | PATCH |
+|---|---|
+| ![home](docs/screens/home.png) | ![patch](docs/screens/patch.png) |
+
+Это рендеры экранов по координатам и палитре `vena/app.c` (`tools/mock_screen.py`),
+а не фотографии с устройства.
+
 ## Что внутри
 
 - **2-операторный FM**: sine / triangle / saw / square, FM ratio, FM index,
@@ -35,15 +44,17 @@ SELECT листает пресеты; SAVE пишет настройки и па
 
 ## Установка (для пользователя)
 
-Самый простой путь — лаунчер:
+Самый простой путь — **`VENA-Flash.exe`** в корне репозитория: двойной
+щелчок, и всё. Python и pip не нужны — `mido`, `python-rtmidi`, установщик
+и бэкап уже внутри (~10 МБ).
 
-```sh
-python tools/vena_launcher.py
-```
+![VENA-Flash](docs/screens/home.png)
 
-Он проверяет зависимости, находит FM-1, делает бэкап, прошивает `.fwsc`
-и умеет откатывать бэкап. Подробно, по шагам, с картинками состояний:
+Он проверяет окружение, находит FM-1, делает бэкап, прошивает `.fwsc`
+и умеет откатывать бэкап. Подробно, по шагам, с кодами ошибок:
 [INSTALL-RU.md](INSTALL-RU.md).
+
+Из исходников: `python tools/vena_launcher.py`.
 
 Вручную:
 
@@ -59,6 +70,14 @@ Download mode: держать **REC** при включении. Перед пр
 ```sh
 .venv/bin/python tools/build.py vena --no-ble    # USB build
 .venv/bin/python tools/build.py vena             # Bluetooth build
+```
+
+Сборка лаунчера и скриншотов:
+
+```sh
+python -m pip install --user mido python-rtmidi pyinstaller pillow
+python tools/build_exe.py
+python tools/mock_screen.py
 ```
 
 Хост-симулятор (тот же код, без железа):

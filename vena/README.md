@@ -4,6 +4,11 @@
 в шести категориях, 4 проекта, 10 страниц, 16x16 шагов, арпеджиатор, FX.
 Визуал — ANAL AUDIO: гранж-чёрный, кость, кровь.
 
+![boot](../docs/screens/boot.png)
+
+Экраны HOME и PATCH: `docs/screens/home.png`, `docs/screens/patch.png`
+(рендер по координатам этого `app.c`).
+
 ## Что внутри
 
 - **FM-голос (2 оператора)**: sine / triangle / saw / square, FM ratio,
@@ -46,7 +51,8 @@
 
 Пакет: `vena/build/vena-usb.fwsc` / `vena.fwsc`.
 Ставится в download mode (REC при включении) через FirmWave,
-`tools/fm1_install.py` или `tools/vena_launcher.py`. Перед прошивкой — бэкап.
+`tools/fm1_install.py` или `VENA-Flash.exe` (в корне репозитория).
+Перед прошивкой — бэкап.
 
 Хост-симулятор: `--host`, затем `vena/build/host/vena_host
 vena/tests/screens.txt vena/build/shots`. Тесты: `screens`, `audio`,

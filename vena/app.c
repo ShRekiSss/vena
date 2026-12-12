@@ -1379,6 +1379,7 @@ static void page_body(void)
         cv_text(10, 14, &FONT_XS, CAT_NAME[PRE[cur].cat], C_AMB);
         int_text(cur + 1, num);
         cv_text(150, 4, &FONT_XS, num, C_GRAY); cv_text(172, 4, &FONT_XS, "/", C_GRAY);
+        { char tot[12]; int_text(NPRE, tot); cv_text(180, 4, &FONT_XS, tot, C_GRAY); }
         /* the next four patches, as in a browser */
         for (i = 1; i <= 4; i++) {
             int32_t idx = cur + i, y = 30 + i * 14;
