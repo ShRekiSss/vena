@@ -1,0 +1,100 @@
+# VENA 1.0: builds the firmware and runs the host simulator's tests.
+#
+# Everything the build fetches is pinned in tools/toolchain.lock (JieLi's clang 4.0.1 for pi32v2, the AC79 SDK,
+# uv) and uv.lock (Python and its packages); the actions below are pinned by commit. A tag vX.Y[.Z] also makes a
+# GitHub release with the .fwsc and its SHA-256.
+name: firmware
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+
+      - name: Toolchain (pinned)
+        # jieli + ac79-sdk: the Linux toolchain and the SDK's three files; uv + python: .venv from uv.lock.
+        run: tools/setup_toolchain.sh --only jieli,ac79-sdk,uv,python
+
+      - name: Host simulator
+        run: .venv/bin/python tools/build.py vena --host
+
+      - name: Tests
+        # Each script is a run of the simulated FM-1; vena_host exits 1 when an expectation fails.
+        run: |
+          set -eu
+          mkdir -p vena/build/shots
+          for t in screens screens2 audio persist seq midi; do
+            echo "::group::$t"
+            ./vena/build/host/vena_host "vena/tests/$t.txt" vena/build/shots
+            echo "::endgroup::"
+          done
+
+      - name: Firmware
+        id: firmware
+        run: |
+          set -eu
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            v="${GITHUB_REF_NAME#v}"
+            .venv/bin/python tools/build.py vena --no-ble --release "$v"
+          else
+            .venv/bin/python tools/build.py vena --no-ble
+          fi
+          echo "version=${v:-dev}" >> "$GITHUB_OUTPUT"
+          ls -l vena/build/*.fwsc
+
+      - name: Upload the package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: vena-fwsc
+          path: |
+            vena/build/*.fwsc
+            vena/build/firmware*.json
+          if-no-files-found: error
+
+      - name: Upload the screens and renders
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: host-renders
+          path: vena/build/shots
+          if-no-files-found: warn
+
+  release:
+    needs: firmware
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: vena-fwsc
+          path: dist
+
+      - name: Checksums
+        run: cd dist && sha256sum ./*.fwsc | sed 's| \./| |' > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh release create "$GITHUB_REF_NAME" \
+            --title "VENA ${GITHUB_REF_NAME#v}" \
+            --generate-notes \
+            dist/*.fwsc dist/SHA256SUMS.txt
