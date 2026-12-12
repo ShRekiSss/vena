@@ -276,12 +276,18 @@ def selfcheck():
         lines.append(text)
 
     add(f"frozen={FROZEN} exe={sys.executable} base={BASE}")
-    for name in ("mido", "rtmidi", "fm1_install", "fm1_backup", "fm1_resources", "fm1ports"):
+    for name in ("mido", "mido.backends.rtmidi", "rtmidi",
+                 "fm1_install", "fm1_backup", "fm1_resources", "fm1ports"):
         try:
             mod = importlib.import_module(name)
             add(f"{name}: ok {getattr(mod, '__file__', '')}")
         except Exception as e:                          # noqa: BLE001
             add(f"{name}: FAIL {e}", True)
+    try:
+        import mido
+        add(f"ports: in={len(mido.get_input_names())} out={len(mido.get_output_names())}")
+    except Exception as e:                              # noqa: BLE001
+        add(f"ports: FAIL {e}", True)
     add(f"firmware: {DEFAULT_FW} exists={DEFAULT_FW.exists()}")
     add(f"manual: {MANUAL} exists={MANUAL.exists()}")
     report = BASE / "vena-flash-check.txt"

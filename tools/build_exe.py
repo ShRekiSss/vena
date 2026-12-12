@@ -24,6 +24,7 @@ PYI = [
     "--hidden-import", "fm1_backup",
     "--hidden-import", "fm1_resources",
     "--hidden-import", "fm1ports",
+    "--hidden-import", "mido.backends.rtmidi",
     "--collect-all", "rtmidi",
     "--distpath", str(ROOT / "dist"),
     "--workpath", str(ROOT / "build" / "pyi"),
