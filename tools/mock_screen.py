@@ -15,11 +15,12 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "screens"
 SCALE = 3
 W = H = 240
-BG = "#0a0a0a"
+BG = "#000000"
 LINE = "#241e1c"
 DIM = "#584e46"
 GRAY = "#c8beac"
 AMB = "#ff2a1a"
+ACID = "#c8ff00"
 HI = "#ece7dc"
 WHITE = "#ffffff"
 
@@ -114,10 +115,9 @@ class Screen:
 
 def boot():
     s = Screen()
+    s.rect(4, 4, W - 8, 20, AMB)
+    s.text(int((W - s.tw("xs", "ANAL AUDIO x FM-1")) / 2), 9, "xs", "ANAL AUDIO x FM-1", BG)
     s.rails(0, 144)
-    s.rect(0, 4, W, 20, AMB)
-    s.rect(0, 6, W, 16, BG)
-    s.ctext(9, "xs", "ANAL AUDIO x FM-1", HI)
     cx = 120
     s.rect(cx - 16, 34, 32, 24, HI)
     s.rect(cx - 11, 41, 8, 8, BG)
@@ -126,11 +126,23 @@ def boot():
     s.rect(cx - 10, 58, 20, 8, HI)
     for dx in (-6, -1, 4):
         s.rect(cx + dx, 58, 1, 8, BG)
+    wv = s.tw("l", "VENA")
+    s.text(int((W - wv) / 2) - 1, 73, "l", "VENA", AMB)
     s.ctext(72, "l", "VENA", HI)
     s.ctext(100, "s", "1.0", AMB)
-    s.ctext(118, "xs", "FREE FW * poka chto", GRAY)
+    wa = s.tw("xs", "FREE FW")
+    wb = s.tw("xs", "poka chto")
+    ws = s.tw("xs", "*")
+    space = s.tw("xs", " ")
+    start = int((W - (wa + space + ws + space + wb)) / 2)
+    star = start + int(wa + space)
+    s.text(start, 118, "xs", "FREE FW", HI)
+    s.text(star, 118, "xs", "*", ACID)
+    s.text(star + int(ws + space), 118, "xs", "poka chto", HI)
     s.rect(60, 132, 120, 2, AMB)
     s.rails(144, 96)
+    for sy in range(6, 90, 3):
+        s.rect(4, 144 + sy, 232, 1, LINE)
     s.ctext(148, "xs", "44.1kHz 24bit STEREO", GRAY)
     s.ctext(164, "xs", "2-OP FM / 32 PRESETS / 16 STEPS", DIM)
     s.rect(50, 184, 140, 10, LINE)
@@ -141,6 +153,7 @@ def boot():
 
 def home():
     s = Screen()
+    s.text(11, 9, "b", "VENA", AMB)
     s.text(10, 8, "b", "VENA", WHITE)
     s.text(150, 8, "xs", "SYNTH", AMB)
     s.text(210, 14, "xs", "STOP", HI)
@@ -152,7 +165,12 @@ def home():
     s.bar(10, 114, 70, "RATIO", 22, "100")
     s.bar(10, 131, 70, "INDEX", 75, "75")
     s.bar(10, 148, 70, "GRIT", 86, "86")
-    s.ctext(160, "xs", "44.1kHz 24bit STEREO", GRAY)
+    s.text(158, 112, "xs", "NEW DLC", ACID)
+    s.text(158, 124, "xs", "BAZUKI&CHIPSY", HI)
+    s.rect(158, 138, 72, 6, LINE)
+    s.rect(158, 138, 44, 6, ACID)
+    s.text(158, 147, "xs", "32 PRESETS", GRAY)
+    s.ctext(158, "xs", "44.1kHz 24bit STEREO", GRAY)
     s.rails(48, 120)
     s.keys()
     s.save("home.png")
@@ -160,6 +178,7 @@ def home():
 
 def patch():
     s = Screen()
+    s.text(11, 9, "b", "VENA", AMB)
     s.text(10, 8, "b", "VENA", WHITE)
     s.text(150, 8, "xs", "PATCH", AMB)
     s.text(210, 14, "xs", "STOP", HI)

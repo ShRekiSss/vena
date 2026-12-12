@@ -726,8 +726,37 @@ static struct {
     uint8_t play_held;
     int32_t turns[NE];
     uint32_t turned_at[NE];
+    uint32_t glitch_until;              /* the page change's tear, a few frames */
     uint8_t redraw;
 } ui;
+
+/* ------------------------------------------- ANAL AUDIO furniture (1-bit) --- */
+#define C_ACID 0xCFE0u              /* #c8ff00 in RGB565: events only, never decoration */
+
+static int32_t text_is(const char *a, const char *b)
+{
+    while (*a && *a == *b) { a++; b++; }
+    return *a == *b;
+}
+
+/* a DLC strip that runs right to left inside [x, x+w]; per glyph, so it clips */
+static void marquee_x(int32_t x, int32_t y, int32_t w, const char *s, uint32_t phase, uint16_t c)
+{
+    uint32_t i, n = 0;
+    int32_t ox;
+    char ch[2] = {0, 0};
+    while (s[n]) n++;
+    if (!n) return;
+    ox = x - (int32_t)(phase % (uint32_t)(text_w(&FONT_XS, s) + (uint32_t)w));
+    for (i = 0; i < n; i++) {
+        int32_t cw;
+        ch[0] = s[i];
+        cw = text_w(&FONT_XS, ch);
+        if (ox >= x && ox + cw <= x + w)
+            cv_text(ox, y, &FONT_XS, ch, c);
+        ox += cw;
+    }
+}
 
 static void text_cat(char *d, const char *s)
 {
@@ -813,6 +842,7 @@ static void page_go(uint32_t p)
     if (p == PG_SEQ && set.page == PG_SEQ) p = PG_SYNTH;
     set.page = (uint8_t)p;
     set_dirty = 1;
+    ui.glitch_until = plat_ms() + 120u;
     app_say("PAGE", PAGE_NAME[set.page]);
 }
 static void save_settings(void)
@@ -1090,8 +1120,9 @@ static void rivet(int32_t x, int32_t y)
 
 static void rails(int32_t y0, int32_t h)
 {
-    cv_rect(0, y0, 2, h, C_AMB);
-    cv_rect(238, y0, 2, h, C_AMB);
+    /* Called once per screen strip; cv_rect coordinates are strip-local. */
+    cv_rect(0, 0, 2, h, C_AMB);
+    cv_rect(238, 0, 2, h, C_AMB);
     if (!y0) {
         cv_rect(0, 0, 240, 2, C_AMB);
         rivet(5, 5);
@@ -1099,9 +1130,9 @@ static void rails(int32_t y0, int32_t h)
         rivet(120, 3);
     }
     if (y0 + h >= 240) {
-        cv_rect(0, 238, 240, 2, C_AMB);
-        rivet(5, 232);
-        rivet(232, 232);
+        cv_rect(0, h - 2, 240, 2, C_AMB);
+        rivet(5, h - 8);
+        rivet(232, h - 8);
     }
 }
 
@@ -1155,12 +1186,14 @@ static void scope(int32_t x, int32_t y, int32_t w, int32_t h)
 static void synth_head(void)
 {
     uint32_t pg = set.page % NPG;
+    cv_text(11, 9, &FONT_B, APP_NAME, C_AMB);     /* one pixel of blood, down-right */
     cv_text(10, 8, &FONT_B, APP_NAME, C_WHITE);
     cv_text(150, 8, &FONT_XS, PAGE_NAME[pg], C_AMB);
-    /* transport lights */
-    cv_text(210, 14, &FONT_XS, seq_rec ? "REC" : seq_play ? "PLAY" : "STOP", seq_rec ? C_WHITE : C_HI);
+    /* transport lights: acid means the box is doing something */
+    cv_text(210, 14, &FONT_XS, seq_rec ? "REC" : seq_play ? "PLAY" : "STOP",
+            seq_rec ? C_ACID : seq_play ? C_WHITE : C_HI);
     cv_text(10, 30, &FONT_S, PRE[set.pre].name, C_HI);
-    if (set_dirty) cv_text(12 + text_w(&FONT_S, PRE[set.pre].name), 32, &FONT_XS, "*", C_WHITE);
+    if (set_dirty) cv_text(12 + text_w(&FONT_S, PRE[set.pre].name), 32, &FONT_XS, "*", C_ACID);
     /* category, pattern + step */
     cv_text(148, 32, &FONT_XS, CAT_NAME[PRE[set.pre].cat], C_AMB);
     { char t[12]; int_text((int32_t)set.pat + 1, t); cv_text(190, 32, &FONT_XS, t, C_GRAY); }
@@ -1169,6 +1202,7 @@ static void synth_head(void)
 static void synth_body(void)
 {
     char t[24];
+    uint32_t now = plat_ms();
     scope(10, 0, 220, 58);
     int_text((int32_t)(RATIO[set.ratio_i % NRATIO] * 100.0f), t);
     bar(10, 66, 70, "RATIO", (uint32_t)set.ratio_i * 100u / (uint32_t)(NRATIO - 1), t);
@@ -1176,6 +1210,12 @@ static void synth_body(void)
     bar(10, 83, 70, "INDEX", set.idx * 100u / 127u, t);
     int_text(set.grit * 100 / 127, t);
     bar(10, 100, 70, "GRIT", set.grit * 100u / 127u, t);
+    /* the ANAL AUDIO column: a running DLC strip, a progress bar, the count */
+    cv_text(158, 64, &FONT_XS, "NEW DLC", C_ACID);
+    marquee_x(158, 76, 72, "BAZUKI&CHIPSY * 4 PACKS * ", now / 45u, C_HI);
+    cv_rect(158, 90, 72, 6, C_LINE);
+    cv_rect(158, 90, 44, 6, C_ACID);
+    cv_text(158, 99, &FONT_XS, "32 PRESETS", C_GRAY);
     /* the Winamp footer: what the box really plays */
     { const char *st = "44.1kHz 24bit STEREO"; int32_t w = text_w(&FONT_XS, st);
       cv_text((240 - w) / 2, 110, &FONT_XS, st, C_GRAY); }
@@ -1214,14 +1254,15 @@ static void fx_body(void)
 {
     char t[24];
     int_text(set.idx * 100 / 127, t);
-    bar(10, 8, 80, "HUM", set.idx * 100u / 127u, t);
+    bar(10, 4, 80, "HUM", set.idx * 100u / 127u, t);
     int_text(set.grit * 100 / 127, t);
-    bar(10, 28, 80, "BLOOD", set.grit * 100u / 127u, t);
+    bar(10, 22, 80, "BLOOD", set.grit * 100u / 127u, t);
     int_text(set.sus * 100 / 127, t);
-    bar(10, 48, 80, "FLIES", set.sus * 100u / 127u, t);
+    bar(10, 40, 80, "FLIES", set.sus * 100u / 127u, t);
+    int_text(set.reverb_amt * 100 / 127, t);
+    bar(10, 58, 80, "CHINA?", set.reverb_amt * 100u / 127u, t);
     cv_rect(10, 72, 220, 44, C_LINE);
     cv_rect(11, 73, 218, 42, C_BLACK);
-    cv_text(18, 78, &FONT_XS, "32 PRESETS / 6 CATEGORIES", C_GRAY);
     cv_text(18, 92, &FONT_S, "SEND DATA", C_WHITE);
     cv_text(120, 92, &FONT_S, "TO CHINA?", C_HI);
 }
@@ -1272,11 +1313,11 @@ static void splash_draw(void)
     int32_t w;
     const int32_t cx = 120;
     cv_begin(240, 144, C_BLACK);
-    rails(0, 144);
-    cv_rect(0, 4, 240, 20, C_AMB);
-    cv_rect(0, 6, 240, 16, C_BLACK);
+    /* inverted masthead; restore the perimeter rails afterward */
+    cv_rect(4, 4, 232, 20, C_AMB);
     w = text_w(&FONT_XS, "ANAL AUDIO x FM-1");
-    cv_text((240 - w) / 2, 9, &FONT_XS, "ANAL AUDIO x FM-1", C_HI);
+    cv_text((240 - w) / 2, 9, &FONT_XS, "ANAL AUDIO x FM-1", C_BLACK);
+    rails(0, 144);
     /* the 1-bit skull: a cranium, two sockets, a nose and the teeth */
     cv_rect(cx - 16, 34, 32, 24, C_HI);
     cv_rect(cx - 11, 41, 8, 8, C_BLACK);
@@ -1287,15 +1328,31 @@ static void splash_draw(void)
     cv_rect(cx - 1, 58, 1, 8, C_BLACK);
     cv_rect(cx + 4, 58, 1, 8, C_BLACK);
     w = text_w(&FONT_L, "VENA");
-    cv_text((240 - w) / 2, 72, &FONT_L, "VENA", C_HI);
+    cv_text((240 - w) / 2 - 1, 73, &FONT_L, "VENA", C_AMB); /* shadow: left + down */
+    cv_text((240 - w) / 2, 72, &FONT_L, "VENA", C_HI);      /* bone, on top */
     w = text_w(&FONT_S, "1.0");
     cv_text((240 - w) / 2, 100, &FONT_S, "1.0", C_AMB);
-    w = text_w(&FONT_XS, "FREE FW * poka chto");
-    cv_text((240 - w) / 2, 118, &FONT_XS, "FREE FW * poka chto", C_GRAY);
+    {   /* FREE FW * poka chto: bone words, one blinking acid event */
+        const char *a = "FREE FW", *b = "poka chto";
+        int32_t wa = text_w(&FONT_XS, a);
+        int32_t wb = text_w(&FONT_XS, b);
+        int32_t ws = text_w(&FONT_XS, "*");
+        int32_t space = text_w(&FONT_XS, " ");
+        int32_t start = (240 - (wa + space + ws + space + wb)) / 2;
+        int32_t star = start + wa + space;
+        cv_text(start, 118, &FONT_XS, a, C_HI);
+        cv_text(star, 118, &FONT_XS, "*", ((plat_ms() / 400u) & 1u) ? C_ACID : C_DIM);
+        cv_text(star + ws + space, 118, &FONT_XS, b, C_HI);
+    }
     cv_rect(60, 132, 120, 2, C_AMB);
     cv_blit(0, 0);
     cv_begin(240, 96, C_BLACK);
     rails(144, 96);
+    {   /* CRT raster: a 1 px rule every third row, nearly black */
+        int32_t sy;
+        for (sy = 6; sy < 90; sy += 3)
+            cv_rect(4, sy, 232, 1, C_LINE);
+    }
     w = text_w(&FONT_XS, "44.1kHz 24bit STEREO");
     cv_text((240 - w) / 2, 4, &FONT_XS, "44.1kHz 24bit STEREO", C_GRAY);
     w = text_w(&FONT_XS, "2-OP FM / 32 PRESETS / 16 STEPS");
@@ -1351,8 +1408,13 @@ static void page_body(void)
             int32_t x = (int32_t)(s % 8u) * 29, y = (int32_t)(s / 8u) * 55 + 4;
             uint16_t cell = set.steps[set.pat][s];
             int32_t snote = (int32_t)(cell & STEP_NOTE);
-            uint16_t col = s == seq_edit_step ? C_AMB : (s == seq_step && seq_play ? C_HI : C_LINE);
-            uint16_t frame = s < len ? col : C_DIM;
+            uint16_t col;
+            uint16_t frame;
+            if (s == seq_step && seq_play) col = C_HI;       /* playing stays still */
+            else if (s == seq_edit_step)
+                col = ((plat_ms() / 400u) & 1u) ? C_HI : C_AMB;
+            else col = C_LINE;
+            frame = s < len ? col : C_DIM;
             cv_rect(x, y, 27, 50, frame);
             if (snote > 0) {
                 char nm[8];
@@ -1393,9 +1455,7 @@ static void page_body(void)
         break;
     }
     case PG_TOOL:
-        pbar(4, "HUM", set.idx, 0); pbar(24, "BLOOD", set.grit, 0); pbar(44, "FLIES", set.sus, 0); pbar(64, "CHINA?", set.reverb_amt, 0);
-        cv_rect(10, 88, 220, 22, C_LINE); cv_rect(11, 89, 218, 20, C_BLACK);
-        cv_text(18, 92, &FONT_S, "SEND DATA", C_WHITE); cv_text(120, 92, &FONT_S, "TO CHINA?", C_HI);
+        fx_body();
         break;
     case PG_SYNTH:
     default:
@@ -1417,14 +1477,28 @@ static void draw(void)
     rails(0, 48);
     if (now < ui.msg_until) {
         int32_t x;
+        int32_t save_failed = (text_is(ui.msg[0], "SAVE") && text_is(ui.msg[1], "FAILED")) ||
+                              text_is(ui.msg[0], "SAVE FAILED");
+        uint16_t mc = text_is(ui.msg[0], "SAVED") ? C_ACID : save_failed ? C_AMB : C_WHITE;
+        /* 224x18 toast, one inset frame; transport above it stays visible. */
         cv_rect(8, 26, 224, 18, C_AMB);
         cv_rect(9, 27, 222, 16, C_BLACK);
-        x = cv_text(12, 29, &FONT_XS, ui.msg[0], C_WHITE);
+        cv_rect(9, 27, 222, 1, C_LINE);
+        cv_rect(9, 42, 222, 1, C_LINE);
+        cv_rect(9, 27, 1, 16, C_LINE);
+        cv_rect(230, 27, 1, 16, C_LINE);
+        cv_text(12, 29, &FONT_XS, ui.msg[0], mc);
+        x = 12 + text_w(&FONT_XS, ui.msg[0]);
         cv_text(x + 6, 29, &FONT_XS, ui.msg[1], C_HI);
     }
     cv_blit(0, 0);
     cv_begin(240, 120, C_BLACK);
     page_body();
+    if (now < ui.glitch_until) {          /* 1-2 frames of VHS tear, then gone */
+        int32_t k = (int32_t)((ui.glitch_until - now) / 40u) & 3;
+        cv_rect(0, 16 + k * 26, 240, 3, C_AMB);
+        cv_rect(0, 92 - k * 14, 240, 2, C_ACID);
+    }
     rails(48, 120);
     cv_blit(0, 48);
     cv_begin(240, 72, C_BLACK);
@@ -1443,7 +1517,11 @@ void app_ui_init(void)
 void app_frame(void)
 {
     static uint32_t last_pct, last_midi;
+    static uint32_t last_dlc, last_seq_blink, last_boot_blink;
+    static int last_glitch_active;
     uint32_t i, now = plat_ms(), pct = plat_master() * 100u / 4096u;
+    uint32_t dlc_phase = now / 45u, blink_phase = now / 400u;
+    int glitch_active;
     if (!boot_at)
         boot_at = now + 1u;
     if (splash_up && now >= boot_at && now - boot_at >= 1600u) {
@@ -1469,6 +1547,30 @@ void app_frame(void)
             ui.msg_until = 0;
         ui.redraw = 1;
     }
+
+    /* Stepped animation only: schedule frames when a phase changes. */
+    if (splash_up) {
+        if (blink_phase != last_boot_blink) {
+            last_boot_blink = blink_phase;
+            ui.redraw = 1;
+        }
+    } else {
+        if (set.page == PG_SYNTH && dlc_phase != last_dlc) {
+            last_dlc = dlc_phase;
+            ui.redraw = 1;
+        }
+        if (set.page == PG_SEQ && blink_phase != last_seq_blink) {
+            last_seq_blink = blink_phase;
+            ui.redraw = 1;
+        }
+    }
+    glitch_active = !splash_up && ui.glitch_until && now < ui.glitch_until;
+    if (glitch_active || last_glitch_active)
+        ui.redraw = 1;
+    if (ui.glitch_until && !glitch_active)
+        ui.glitch_until = 0;
+    last_glitch_active = glitch_active;
+
     if (ui.redraw) {
         ui.redraw = 0;
         draw();
