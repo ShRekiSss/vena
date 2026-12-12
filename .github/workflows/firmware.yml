@@ -28,19 +28,10 @@ jobs:
 
       - name: Toolchain (pinned)
         # jieli + ac79-sdk: the Linux toolchain and the SDK's three files; uv + python: .venv from uv.lock.
-        # A failure's last lines also go out as an annotation: the logs need a sign-in, an annotation doesn't.
-        run: |
-          set +e
-          tools/setup_toolchain.sh --only jieli,ac79-sdk,uv,python 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
-          rc=${PIPESTATUS[0]}
-          if [ "$rc" -ne 0 ]; then
-            msg=$(tail -n 12 "$RUNNER_TEMP/toolchain.log" | sed 's/%/%25/g; s/\r//g' | tr '\n' '~' | sed 's/~/ | /g')
-            echo "::error::setup_toolchain exited $rc: $msg"
-          fi
-          exit "$rc"
+        run: tools/ci_step.sh toolchain.log -- tools/setup_toolchain.sh --only jieli,ac79-sdk,uv,python
 
       - name: Host simulator
-        run: .venv/bin/python tools/build.py vena --host
+        run: tools/ci_step.sh host.log -- .venv/bin/python tools/build.py vena --host
 
       - name: Tests
         # Each script is a run of the simulated FM-1; vena_host exits 1 when an expectation fails.
@@ -49,7 +40,7 @@ jobs:
           mkdir -p vena/build/shots
           for t in screens screens2 audio persist seq midi; do
             echo "::group::$t"
-            ./vena/build/host/vena_host "vena/tests/$t.txt" vena/build/shots
+            tools/ci_step.sh "test-$t.log" -- ./vena/build/host/vena_host "vena/tests/$t.txt" vena/build/shots
             echo "::endgroup::"
           done
 
@@ -59,9 +50,9 @@ jobs:
           set -eu
           if [ "${GITHUB_REF_TYPE}" = tag ]; then
             v="${GITHUB_REF_NAME#v}"
-            .venv/bin/python tools/build.py vena --no-ble --release "$v"
+            tools/ci_step.sh firmware.log -- .venv/bin/python tools/build.py vena --no-ble --release "$v"
           else
-            .venv/bin/python tools/build.py vena --no-ble
+            tools/ci_step.sh firmware.log -- .venv/bin/python tools/build.py vena --no-ble
           fi
           echo "version=${v:-dev}" >> "$GITHUB_OUTPUT"
           ls -l vena/build/*.fwsc
