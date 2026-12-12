@@ -10,3 +10,4 @@ node_modules/
 dist/
 vena-flash-check.txt
 *.spec.bak
+*.log
