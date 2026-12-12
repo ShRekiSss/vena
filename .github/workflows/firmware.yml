@@ -28,7 +28,16 @@ jobs:
 
       - name: Toolchain (pinned)
         # jieli + ac79-sdk: the Linux toolchain and the SDK's three files; uv + python: .venv from uv.lock.
-        run: tools/setup_toolchain.sh --only jieli,ac79-sdk,uv,python
+        # A failure's last lines also go out as an annotation: the logs need a sign-in, an annotation doesn't.
+        run: |
+          set +e
+          tools/setup_toolchain.sh --only jieli,ac79-sdk,uv,python 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            msg=$(tail -n 12 "$RUNNER_TEMP/toolchain.log" | sed 's/%/%25/g; s/\r//g' | tr '\n' '~' | sed 's/~/ | /g')
+            echo "::error::setup_toolchain exited $rc: $msg"
+          fi
+          exit "$rc"
 
       - name: Host simulator
         run: .venv/bin/python tools/build.py vena --host
