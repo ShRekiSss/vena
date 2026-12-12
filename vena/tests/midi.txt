@@ -1,4 +1,4 @@
-# ANALMECH: keys and MIDI in/out
+# VENA: keys and MIDI in/out
 wait 2000
 key 0 down 100 64
 wait 60

@@ -43,6 +43,8 @@ static const palette_t PALETTES[] = {
     {"CYAN", {NEUTRALS, RGB(60, 180, 235), RGB(150, 225, 255)}},
     {"RED", {NEUTRALS, RGB(232, 76, 60), RGB(255, 132, 112)}},
     {"MONO", {NEUTRALS, RGB(196, 196, 202), RGB(236, 236, 240)}},
+    /* VENA 1.0 (ANAL AUDIO): grunge black, bone text, blood accent */
+    {"VENA", {RGB(36, 30, 28), RGB(88, 78, 70), RGB(200, 190, 172), RGB(255, 42, 26), RGB(236, 231, 220)}},
 };
 #define NPALETTES (sizeof(PALETTES) / sizeof(PALETTES[0]))
 static uint16_t pal[5];

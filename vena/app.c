@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* ANALMECH FM-1: a joke synth in the look of the AnalMech / AnalTool VSTs.
- * 2-op FM, 32 rude presets, 16-step sequencer, arpeggiator, FX,
- * a riveted copper face, and a page of nonsense. */
+/* VENA 1.0 for the M-VAVE FM-1: a pocket venous mechanism in the look of
+ * ANAL AUDIO. 2-op FM, 32 presets in six categories, four projects, a
+ * 16-step sequencer, an arpeggiator, FX, a Winamp-flavoured home screen
+ * and the ANAL TOOL joke page. */
 #include "fastmath.h"
 
 void app_say(const char *a, const char *b);
-#define SET_MAGIC 0x414D4543u            /* "AMEC" */
-#define SET_VER 2u
+#define SET_MAGIC 0x56454E41u            /* "VENA" */
+#define SET_VER 3u
 #define NSTEP 16                          /* sequencer steps per pattern */
 #define NPAT 16                           /* patterns */
 
@@ -56,6 +57,7 @@ typedef struct {
     uint8_t arp_rate;                    /* 0 .. 127 */
     uint8_t arp_oct;                     /* 0 .. 2 */
     uint8_t pat;                         /* current pattern */
+    uint8_t proj;                        /* the VENA project 0 .. NPROJ-1 */
     uint16_t steps[NPAT][NSTEP];         /* patterns */
 } settings_t;
 static settings_t set;
@@ -93,54 +95,85 @@ enum {
 };
 
 /* ------------------------------------------------------------- the presets --- */
+/* the six VENA categories (roadmap section 6) */
+#define CAT_KICK 0
+#define CAT_BASS 1
+#define CAT_LEAD 2
+#define CAT_SCRATCH 3
+#define CAT_FX 4
+#define CAT_KIT 5
+#define NCAT 6
+static const char *const CAT_NAME[NCAT] = {"KICK", "BASS", "LEAD", "SCRATCH", "FX", "KIT"};
+
 typedef struct {
     const char *name;
     uint8_t ratio_i;
     uint8_t idx;
     uint8_t grit;
     uint8_t sus;
+    uint8_t cat;                        /* CAT_* */
+    uint8_t wave;                       /* WAVE_* : the carrier */
 } preset_t;
 
 static const float RATIO[] = {0.25f, 0.5f, 1.0f, 1.5f, 2.0f, 3.0f, 4.0f, 7.0f, 8.0f};
 #define NRATIO ((int32_t)(sizeof RATIO / sizeof RATIO[0]))
 
 static const preset_t PRE[] = {
-    {"GUTDRONE",   2,  40,  26, 120},
-    {"SKINFLUTE",  4,  18,   0, 127},
-    {"BLOODPULSE", 3,  72,  52, 108},
-    {"MUCUS",      1,  30,  76,  96},
-    {"FARTPIPE",   5, 108, 101,  74},
-    {"SKIN",       7,  56,  38, 112},
-    {"COPPER",     2,  10,  13, 127},
-    {"GOO",        0,  84,  64,  60},
-    /* ---- 24 more venoms ---- */
-    {"BOILS",      1,  55,  44,  90},
-    {"RIBCAGE",    4,  22,  30, 110},
-    {"BOWELS",     0,  70,  60,  50},
-    {"NOSTRIL",    3,  48,  35,  95},
-    {"TONSIL",     5,  90,  70,  80},
-    {"SPLEEN",     2,  62,  48, 100},
-    {"CLOT",       1,  36,  55,  85},
-    {"SLIMEPIPE",  4,  50,  42,  70},
-    {"FEMUR",      6,  30,  28, 120},
-    {"TENDON",     7,  40,  22, 115},
-    {"SPEW",       3,  96,  88,  55},
-    {"PUSWAVE",    2,  78,  66,  65},
-    {"ABSCess",    1,  66,  52,  72},
-    {"RANCID",     5,  84,  80,  68},
-    {"BLADDER",    0,  45,  50,  88},
-    {"CILIA",      4,  26,  18, 105},
-    {"PHLEM",      3,  58,  40,  78},
-    {"GUM",        1,  34,  30, 108},
-    {"SCAB",       6,  44,  34,  96},
-    {"BRUISE",     2,  52,  46,  92},
-    {"THROAT",     4,  64,  54,  60},
-    {"BILE",       5,  74,  68,  58},
-    {"WART",       0,  38,  62,  84},
-    {"PORRIDGE",   3,  82,  58,  66},
-    {"VISCERA",    2,  90,  72,  75},
+    /* KICK - "Bazuki" (roadmap 6.1) */
+    {"KIK-BAZUKA",     2,  96, 110,  36, CAT_KICK, WAVE_TRI},
+    {"KIK-CHIPSY",     5,  40,  70,  24, CAT_KICK, WAVE_SQR},
+    {"KIK-VENA",       3, 110,  90,  44, CAT_KICK, WAVE_SIN},
+    {"KIK-SOUSNITSA",  1,  80, 100,  30, CAT_KICK, WAVE_SIN},
+    /* BASS - "Plotnenkaya" (roadmap 6.2) */
+    {"BAS-PLOTNENKAYA",1,  60,  92, 110, CAT_BASS, WAVE_SAW},
+    {"BAS-UDALI SERUM",1,  88, 104,  96, CAT_BASS, WAVE_SAW},
+    {"BAS-VENA",       2,  72,  84, 104, CAT_BASS, WAVE_SQR},
+    {"BAS-CHIPSY",     5,  44,  76,  90, CAT_BASS, WAVE_SQR},
+    {"BAS-MONSTR",     0,  52,  60, 120, CAT_BASS, WAVE_SAW},
+    {"BAS-DIGI",       4,  96,  88,  84, CAT_BASS, WAVE_SQR},
+    {"BAS-SKRETCH",    7,  64,  72,  70, CAT_BASS, WAVE_TRI},
+    {"BAS-NOCH",       1,  40,  48, 127, CAT_BASS, WAVE_TRI},
+    /* LEAD / DIGI (roadmap 6.3) */
+    {"LID-DIGI",       6, 100,  80,  66, CAT_LEAD, WAVE_SAW},
+    {"LID-VENA",       4, 112,  74,  72, CAT_LEAD, WAVE_SIN},
+    {"LID-CHIPSY",     8,  36,  90,  58, CAT_LEAD, WAVE_SQR},
+    {"LID-MOLOT",      3, 120, 118,  62, CAT_LEAD, WAVE_SAW},
+    {"LID-POKA CHTO",  2,  50,  40,  88, CAT_LEAD, WAVE_TRI},
+    {"LID-SKRETCH",    7,  84,  68,  50, CAT_LEAD, WAVE_SQR},
+    {"PLAK-VENA",      5,  70,  46,  40, CAT_LEAD, WAVE_TRI},
+    {"PLAK-DIGI",      6,  58,  60,  34, CAT_LEAD, WAVE_SQR},
+    /* SCRATCH - "Skretchi" (roadmap 6.4) */
+    {"SKRETCH-1",      3,  30, 120,  20, CAT_SCRATCH, WAVE_SQR},
+    {"SKRETCH-2",      8,  64, 127,  16, CAT_SCRATCH, WAVE_SAW},
+    {"SKRETCH-VENA",   2,  20, 110,  28, CAT_SCRATCH, WAVE_TRI},
+    {"SKRETCH-CHIPSY", 6,  14, 100,  22, CAT_SCRATCH, WAVE_SQR},
+    /* FX / PAD (roadmap 6.5) */
+    {"FX-VZRYV",       7, 127,  90,   8, CAT_FX, WAVE_SIN},
+    {"FX-VENA",        4, 118,  70, 100, CAT_FX, WAVE_TRI},
+    {"PED-MONSTR",     3,  30,  30, 127, CAT_FX, WAVE_SIN},
+    {"PED-NOCH",       1,  24,  20, 127, CAT_FX, WAVE_TRI},
+    /* DRUM KITS - "Bazuki&Chipsy" (roadmap 6.6) */
+    {"KIT-BAZUKI",     2,  90, 112,  40, CAT_KIT, WAVE_SQR},
+    {"KIT-CHIPSY",     5,  48,  96,  32, CAT_KIT, WAVE_SQR},
+    {"KIT-VENA",       3, 100,  86,  48, CAT_KIT, WAVE_SIN},
+    {"KIT-SOUSNITSA",  1,  70, 104,  36, CAT_KIT, WAVE_TRI},
 };
 #define NPRE ((int32_t)(sizeof PRE / sizeof PRE[0]))
+
+/* ------------------------------------------------------------ the projects --- */
+/* the four VENA projects (roadmap section 6): tempo and the opening patch */
+typedef struct {
+    const char *name;
+    uint8_t bpm;                        /* 40 .. 240 */
+    uint8_t pre;                        /* a PRE[] index */
+} project_t;
+static const project_t PROJ[] = {
+    {"BAZUKI&CHIPSY", 150, 0},
+    {"VENA LIVE",     140, 2},
+    {"DIGI CORE",     160, 1},
+    {"SCRATCH LAB",    90, 3},
+};
+#define NPROJ ((int32_t)(sizeof PROJ / sizeof PROJ[0]))
 
 static const char *const PAGE_NAME[NPG] = {
     "SYNTH", "OSC", "FILTER", "ENV", "MOD", "FX", "SEQ", "ARP", "PATCH", "ANAL TOOL"
@@ -611,7 +644,7 @@ static void settings_defaults(void)
     set.glide = 0; set.osc2_ratio = 2; set.osc2_level = 32;
     set.wave1 = WAVE_SIN; set.wave2 = WAVE_SIN;
     set.tempo = 120 - 40; set.seq_len = NSTEP; set.seq_rate = 0; set.seq_gate = 80;
-    set.arp = 0; set.arp_rate = 40; set.arp_oct = 1; set.pat = 0;
+    set.arp = 0; set.arp_rate = 40; set.arp_oct = 1; set.pat = 0; set.proj = 0;
     held_clear();
 }
 
@@ -628,7 +661,8 @@ static void settings_load(void)
         || set.glide > 127u || set.osc2_ratio >= NRATIO || set.osc2_level > 127u
         || set.wave1 >= NWAVE || set.wave2 >= NWAVE
         || set.seq_len < 1u || set.seq_len > NSTEP || set.seq_rate > 3u || set.seq_gate > 127u
-        || set.arp >= NARP || set.arp_rate > 127u || set.arp_oct > 2u || set.pat >= NPAT)
+        || set.arp >= NARP || set.arp_rate > 127u || set.arp_oct > 2u || set.pat >= NPAT
+        || set.proj >= NPROJ)
         settings_defaults();
 }
 
@@ -662,9 +696,20 @@ static void preset_load(uint32_t i)
     set.reverb_amt = (uint8_t)(i * 9u % 80u);
     set.osc2_ratio = a;
     set.osc2_level = (uint8_t)(b / 2u);
-    set.wave1 = (uint8_t)(i % NWAVE);
-    set.wave2 = (uint8_t)((i + 1u) % NWAVE);
+    set.wave1 = PRE[i].wave;
+    set.wave2 = (uint8_t)((PRE[i].wave + 1u) % NWAVE);
     set_dirty = 1;
+}
+
+static void project_apply(uint32_t i)
+{
+    if (i >= (uint32_t)NPROJ) return;
+    set.proj = (uint8_t)i;
+    preset_load(PROJ[i].pre);
+    set.tempo = (uint8_t)(PROJ[i].bpm - 40u);
+    set.pat = (uint8_t)(i % NPAT);
+    set_dirty = 1;
+    app_say("PROJECT", PROJ[i].name);
 }
 
 static uint32_t seq_edit_step;               /* which step the SEQ page edits */
@@ -738,7 +783,7 @@ void app_say(const char *a, const char *b)
     }
 }
 
-int analmech_ble_off(void) { return set.ble_off; }
+int vena_ble_off(void) { return set.ble_off; }
 
 static void octave_step(int32_t d)
 {
@@ -915,6 +960,11 @@ static void knob_turn(int32_t knob, int32_t e)
         else if (knob == 1) knob127(&set.idx, e, "INDEX", 4);
         else if (knob == 2) knob127(&set.grit, e, "GRIT", 4);
         else if (knob == 3) knob127(&set.sus, e, "DECAY", 4);
+        else if (knob == 5) {
+            int32_t n = ((int32_t)set.proj + e) % NPROJ;
+            if (n < 0) n += NPROJ;
+            project_apply((uint32_t)n);
+        }
         break;
     case PG_TOOL:
         /* the joke page still wiggles real knobs */
@@ -1111,7 +1161,8 @@ static void synth_head(void)
     cv_text(210, 14, &FONT_XS, seq_rec ? "REC" : seq_play ? "PLAY" : "STOP", seq_rec ? C_WHITE : C_HI);
     cv_text(10, 30, &FONT_S, PRE[set.pre].name, C_HI);
     if (set_dirty) cv_text(12 + text_w(&FONT_S, PRE[set.pre].name), 32, &FONT_XS, "*", C_WHITE);
-    /* pattern + step */
+    /* category, pattern + step */
+    cv_text(148, 32, &FONT_XS, CAT_NAME[PRE[set.pre].cat], C_AMB);
     { char t[12]; int_text((int32_t)set.pat + 1, t); cv_text(190, 32, &FONT_XS, t, C_GRAY); }
 }
 
@@ -1125,6 +1176,9 @@ static void synth_body(void)
     bar(10, 83, 70, "INDEX", set.idx * 100u / 127u, t);
     int_text(set.grit * 100 / 127, t);
     bar(10, 100, 70, "GRIT", set.grit * 100u / 127u, t);
+    /* the Winamp footer: what the box really plays */
+    { const char *st = "44.1kHz 24bit STEREO"; int32_t w = text_w(&FONT_XS, st);
+      cv_text((240 - w) / 2, 110, &FONT_XS, st, C_GRAY); }
 }
 
 static void synth_keys(void)
@@ -1167,7 +1221,7 @@ static void fx_body(void)
     bar(10, 48, 80, "FLIES", set.sus * 100u / 127u, t);
     cv_rect(10, 72, 220, 44, C_LINE);
     cv_rect(11, 73, 218, 42, C_BLACK);
-    cv_text(18, 78, &FONT_XS, "8 SKINS / 34 PRESETS", C_GRAY);
+    cv_text(18, 78, &FONT_XS, "32 PRESETS / 6 CATEGORIES", C_GRAY);
     cv_text(18, 92, &FONT_S, "SEND DATA", C_WHITE);
     cv_text(120, 92, &FONT_S, "TO CHINA?", C_HI);
 }
@@ -1180,7 +1234,7 @@ static void fx_foot(void)
     cv_text(10, 34, &FONT_XS, "PRESS FX AGAIN: SYNTH", C_GRAY);
     cv_text(10, 52, &FONT_XS, "OCT", C_GRAY);
     cv_text(32, 52, &FONT_XS, t, C_HI);
-    cv_text(150, 52, &FONT_XS, "ANAL TOOL V1.2", C_GRAY);
+    cv_text(150, 52, &FONT_XS, "ANAL TOOL V1.0", C_GRAY);
 }
 
 static void pbar(uint32_t y, const char *label, uint8_t v, const char *txt)
@@ -1216,32 +1270,41 @@ static int splash_up = 1;
 static void splash_draw(void)
 {
     int32_t w;
+    const int32_t cx = 120;
     cv_begin(240, 144, C_BLACK);
     rails(0, 144);
     cv_rect(0, 4, 240, 20, C_AMB);
     cv_rect(0, 6, 240, 16, C_BLACK);
-    w = text_w(&FONT_L, APP_NAME);
-    cv_text((240 - w) / 2, 70, &FONT_L, APP_NAME, C_HI);
-    w = text_w(&FONT_XS, "VENOUS MECHANISM II");
-    cv_text((240 - w) / 2, 110, &FONT_XS, "VENOUS MECHANISM II", C_WHITE);
-    cv_rect(60, 130, 120, 2, C_AMB);
+    w = text_w(&FONT_XS, "ANAL AUDIO x FM-1");
+    cv_text((240 - w) / 2, 9, &FONT_XS, "ANAL AUDIO x FM-1", C_HI);
+    /* the 1-bit skull: a cranium, two sockets, a nose and the teeth */
+    cv_rect(cx - 16, 34, 32, 24, C_HI);
+    cv_rect(cx - 11, 41, 8, 8, C_BLACK);
+    cv_rect(cx + 3, 41, 8, 8, C_BLACK);
+    cv_rect(cx - 3, 52, 6, 4, C_BLACK);
+    cv_rect(cx - 10, 58, 20, 8, C_HI);
+    cv_rect(cx - 6, 58, 1, 8, C_BLACK);
+    cv_rect(cx - 1, 58, 1, 8, C_BLACK);
+    cv_rect(cx + 4, 58, 1, 8, C_BLACK);
+    w = text_w(&FONT_L, "VENA");
+    cv_text((240 - w) / 2, 72, &FONT_L, "VENA", C_HI);
+    w = text_w(&FONT_S, "1.0");
+    cv_text((240 - w) / 2, 100, &FONT_S, "1.0", C_AMB);
+    w = text_w(&FONT_XS, "FREE FW * poka chto");
+    cv_text((240 - w) / 2, 118, &FONT_XS, "FREE FW * poka chto", C_GRAY);
+    cv_rect(60, 132, 120, 2, C_AMB);
     cv_blit(0, 0);
     cv_begin(240, 96, C_BLACK);
     rails(144, 96);
-    w = text_w(&FONT_XS, "2-OP FM / 32 VENOMS / 16 STEPS");
-    cv_text((240 - w) / 2, 2, &FONT_XS, "2-OP FM / 32 VENOMS / 16 STEPS", C_GRAY);
-    cv_rect(50, 18, 120, 24, C_LINE);
-    cv_rect(52, 20, 116, 20, C_BLACK);
-    cv_rect(52, 20, 52, 20, C_AMB);
-    cv_rect(90, 22, 1, 16, C_DIM);
-    cv_rect(110, 22, 1, 16, C_DIM);
-    cv_rect(130, 22, 1, 16, C_DIM);
-    cv_rect(170, 28, 34, 3, C_GRAY);
-    cv_rect(170, 26, 6, 7, C_GRAY);
-    cv_rect(34, 25, 16, 9, C_GRAY);
-    cv_rect(26, 20, 8, 19, C_HI);
+    w = text_w(&FONT_XS, "44.1kHz 24bit STEREO");
+    cv_text((240 - w) / 2, 4, &FONT_XS, "44.1kHz 24bit STEREO", C_GRAY);
+    w = text_w(&FONT_XS, "2-OP FM / 32 PRESETS / 16 STEPS");
+    cv_text((240 - w) / 2, 20, &FONT_XS, "2-OP FM / 32 PRESETS / 16 STEPS", C_DIM);
+    /* the Winamp position bar */
+    cv_rect(50, 40, 140, 10, C_LINE);
+    cv_rect(52, 42, 96, 6, C_AMB);
     w = text_w(&FONT_XS, "DO NOT INSERT INTRAVENOUSLY");
-    cv_text((240 - w) / 2, 56, &FONT_XS, "DO NOT INSERT INTRAVENOUSLY", C_AMB);
+    cv_text((240 - w) / 2, 62, &FONT_XS, "DO NOT INSERT INTRAVENOUSLY", C_AMB);
     cv_blit(0, 144);
 }
 
@@ -1311,17 +1374,21 @@ static void page_body(void)
         { char b[12]; int_text((int32_t)set.tempo + 40, b); pchoice(112, "BPM", b); }
         break;
     case PG_PATCH: {
-        int32_t i, cur = (int32_t)set.pre, p = cur;
-        cv_text(10, 4, &FONT_S, PRE[cur].name, C_HI);
-        int_text(cur + 1, num); 
-        cv_text(150, 6, &FONT_XS, num, C_GRAY); cv_text(172, 6, &FONT_XS, "/", C_GRAY);
-        /* window of patch names below */
-        for (i = 1; i <= 5; i++) {
-            int32_t idx = cur + i; int32_t y = 16 + i * 16;
+        int32_t i, cur = (int32_t)set.pre;
+        cv_text(10, 2, &FONT_S, PRE[cur].name, C_HI);
+        cv_text(10, 14, &FONT_XS, CAT_NAME[PRE[cur].cat], C_AMB);
+        int_text(cur + 1, num);
+        cv_text(150, 4, &FONT_XS, num, C_GRAY); cv_text(172, 4, &FONT_XS, "/", C_GRAY);
+        /* the next four patches, as in a browser */
+        for (i = 1; i <= 4; i++) {
+            int32_t idx = cur + i, y = 30 + i * 14;
             if (idx < 0 || idx >= NPRE) continue;
             cv_text(12, y, &FONT_XS, PRE[idx].name, C_DIM);
         }
-        int_text(cur + 1, num); (void)p;
+        /* the VENA project (roadmap section 6) */
+        cv_text(10, 96, &FONT_XS, "PROJECT", C_GRAY);
+        cv_text(70, 96, &FONT_XS, PROJ[set.proj].name, C_HI);
+        cv_text(10, 108, &FONT_XS, "K4: NEXT PROJECT", C_DIM);
         break;
     }
     case PG_TOOL:

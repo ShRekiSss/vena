@@ -1,70 +1,80 @@
-# ANALMECH FM-1
+# VENA 1.0 — FM-1
 
-Joke FM synth firmware for the **M-VAVE FM-1**, dressed as the AnalMech / AnalTool
-plugins: riveted copper plate, toxic humour, ASCII-only screen.
+Карманный «Венозный механизм» для **M-VAVE FM-1**: 2-операторный FM,
+32 пресета в шести категориях (KICK / BASS / LEAD / SCRATCH / FX / KIT),
+четыре проекта, 16-шаговый секвенсор, арпеджиатор, FX и экран в духе Winamp.
+Визуальный стиль — ANAL AUDIO: чёрный гранж, костяной текст, кроваво-красный акцент.
 
-Repo: <https://github.com/ShRekiSss/mech> · Release: <https://github.com/ShRekiSss/mech/releases/tag/v0.2>
+Сделано по `docs/VENA-1.0-ROADMAP.md` (Phase 2 — форк на fm1-base / felucca-bsp).
 
-![screen](analmech/docs/screen.png)
+## Что внутри
 
-## Release
+- **2-операторный FM**: sine / triangle / saw / square, FM ratio, FM index,
+  sub, перкуссивный TOK, drive (soft / hard / fuzz / fold).
+- **32 пресета** — ровно таблица из роадмапа, в ASCII-транслитерации:
+  `KIK-BAZUKA`, `BAS-PLOTNENKAYA`, `LID-DIGI`, `SKRETCH-VENA`, `FX-VZRYV`,
+  `KIT-SOUSNITSA` и т.д.
+- **6 категорий**: KICK (4), BASS (8), LEAD (8), SCRATCH (4), FX (4), KIT (4).
+  Категория видна в шапке и на странице PATCH.
+- **4 проекта**: `BAZUKI&CHIPSY` (150 BPM), `VENA LIVE` (140), `DIGI CORE` (160),
+  `SCRATCH LAB` (90). K4 на странице PATCH переключает проект: темп, паттерн
+  и стартовый пресет.
+- Фильтр LP / HP / BP / clean, ADSR, glide, LFO, FX (chorus, echo, reverb,
+  drive, cutoff).
+- **16 шагов × 16 паттернов**, акценты, слайды, gate, rate, запись на ходу.
+- **Арпеджиатор**: up / down / up-down / random, rate, octaves, tempo.
+- **10 страниц**: SYNTH, OSC, FILTER, ENV, MOD, FX, SEQ, ARP, PATCH, ANAL TOOL.
+- Boot-экран: пиксельный череп, «VENA 1.0», «FREE FW * poka chto».
+- HOME: осциллограф как эквалайзер и честная строка `44.1kHz 24bit STEREO`.
 
-`releases/analmech-usb-0.2.fwsc` — USB build (no Bluetooth).
+Все физические кнопки работают: FX, SEL, ENV, LFO, EDIT, GLO (Bluetooth), HOME,
+SAVE, ARP, SEQ, PLAY, REC, OCT-, OCT+; энкодеры крутят параметры страницы;
+SELECT листает пресеты; SAVE пишет настройки и паттерны во флеш.
 
-Flash it with [FirmWave](https://github.com/charlesvestal/fm1-firmwave) or
-`tools/fm1_install.py`, in download mode (hold **REC** while switching the unit on).
+Раскладка страниц и ручек: [README в vena/](vena/README.md).
 
-```sh
-FirmWave.exe firmware releases/analmech-usb-0.2.fwsc --yes
-```
+## Установка (для пользователя)
 
-**Back up the unit first** — FirmWave `backup` writes a full flash image, and
-`FirmWave.exe restore <backup.bin>` brings the stock firmware back.
-
-## What's inside
-
-- 2-operator FM voice: sine / triangle / saw / square, FM ratio, FM index,
-  sub, percussive TOK, drive (soft / hard / fuzz / fold).
-- **32 presets** — the eight originals (GUTDRONE, SKINFLUTE, BLOODPULSE, MUCUS,
-  FARTPIPE, SKIN, COPPER, GOO) plus 24 new ones.
-- Filter (LP / HP / BP / clean) with cutoff and resonance, ADSR envelope, glide,
-  LFO with destination.
-- FX: chorus, echo, reverb, drive, post cutoff.
-- **16-step × 16-pattern sequencer**: note, accent, slide, gate, length, rate;
-  record while playing, step entry, PLAY toggles, REC arms, long PLAY = panic.
-- **Arpeggiator**: up / down / up-down / random, rate, octaves, tempo.
-- **Ten pages**: SYNTH, OSC, FILTER, ENV, MOD, FX, SEQ, ARP, PATCH, ANAL TOOL.
-
-Every physical button works: FX, SEL, ENV, LFO, EDIT, GLO (Bluetooth), HOME, SAVE,
-ARP, SEQ, PLAY, REC, OCT-, OCT+; the encoders drive page parameters, SELECT
-browses presets, SAVE writes settings and patterns to flash.
-
-Page layout and knob map: [analmech/README.md](analmech/README.md).
-
-## Build
+Самый простой путь — лаунчер:
 
 ```sh
-.venv/bin/python tools/build.py analmech --no-ble    # USB build
-.venv/bin/python tools/build.py analmech             # Bluetooth build
+python tools/vena_launcher.py
 ```
 
-Host simulator (same app, no hardware):
+Он проверяет зависимости, находит FM-1, делает бэкап, прошивает `.fwsc`
+и умеет откатывать бэкап. Подробно, по шагам, с картинками состояний:
+[INSTALL-RU.md](INSTALL-RU.md).
+
+Вручную:
 
 ```sh
-.venv/bin/python tools/build.py analmech --host
-./analmech/build/host/analmech_host analmech/tests/screens.txt analmech/build/shots
+python tools/fm1_install.py releases/vena-usb-1.0.fwsc --yes
 ```
 
-Tests: `screens`, `audio`, `persist`, `seq`, `midi`.
+Download mode: держать **REC** при включении. Перед прошивкой —
+`tools/fm1_backup.py backup my-fm1.bin`.
 
-## Credits and licence
+## Сборка
 
-Built on [fm1-base](https://github.com/charlesvestal/fm1-base) and
-[felucca-bsp](https://github.com/hugelton/felucca-bsp), MPL-2.0; see
-[CREDITS.md](CREDITS.md), [DESIGN.md](DESIGN.md), [LICENSING.md](LICENSING.md)
-and the base readme in [docs/fm1-base-README.md](docs/fm1-base-README.md).
+```sh
+.venv/bin/python tools/build.py vena --no-ble    # USB build
+.venv/bin/python tools/build.py vena             # Bluetooth build
+```
 
-This is a hardware adaptation in the *spirit* of the AnalMech / AnalTool plugins.
-It is not a port and contains none of their code, preset bank or parameter set;
-the 32 presets and the engine are original FM-1 content. Product names belong to
-their owners.
+Хост-симулятор (тот же код, без железа):
+
+```sh
+.venv/bin/python tools/build.py vena --host
+./vena/build/host/vena_host vena/tests/screens.txt vena/build/shots
+```
+
+Тесты: `screens`, `audio`, `persist`, `seq`, `midi`.
+
+## Лицензия и благодарности
+
+Собрано на [fm1-base](https://github.com/charlesvestal/fm1-base) и
+[felucca-bsp](https://github.com/hugelton/felucca-bsp), MPL-2.0; см.
+[CREDITS.md](CREDITS.md), [DESIGN.md](DESIGN.md), [LICENSING.md](LICENSING.md).
+
+Это не порт плагинов AnalMech / AnalTool: движок, пресеты и раскладка —
+оригинальный контент FM-1 в их духе. Названия продуктов принадлежат владельцам.

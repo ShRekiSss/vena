@@ -1,0 +1,21 @@
+# VENA 1.0: build settings (tools/build.py)
+name = "VENA"
+title = "VENA"
+id_prefix = "FM-1_79"
+usb_manufacturer = "ANAL AUDIO"
+usb_product = "VENA FM-1"
+o2 = []
+words = "words.tsv"
+ble = true
+ble_central = false
+companion = true
+tagline = "venous mechanism: 32 presets, 4 projects"
+repo = "https://github.com/ShRekiSss/vena"
+licence = "MPL-2.0"
+credits = "built on fm1-base and felucca-bsp"
+author = "ShRekiSss"
+description = "VENA 1.0 for the M-VAVE FM-1: a pocket venous mechanism. Two-operator FM, 32 presets in the ANAL AUDIO style (kicks, basses, leads, scratches, FX and kits), four projects, a 16-step sequencer, an arpeggiator and a Winamp-flavoured screen."
+tags = ["synth"]
+install = "https://github.com/ShRekiSss/vena"
+site = "https://github.com/ShRekiSss/vena"
+screenshot = "docs/screen.png"

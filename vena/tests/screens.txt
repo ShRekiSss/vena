@@ -1,4 +1,4 @@
-# ANALMECH: screenshots for the manual and the site
+# VENA: screenshots for the manual and the site
 wait 700
 shot screen-splash.png
 wait 1100

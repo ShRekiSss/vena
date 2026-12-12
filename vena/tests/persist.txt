@@ -1,4 +1,4 @@
-# ANALMECH: settings survive a restart (plat_store)
+# VENA: settings survive a restart (plat_store)
 wait 2000
 turn SELECT 2
 turn PRESET 3
