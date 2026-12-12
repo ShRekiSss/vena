@@ -1,5 +1,8 @@
 # Felucca
 
+> **ВЕНА 1.0 — personal fork, based on Felucca.** Not an official Felucca or Hügelton
+> Instruments release. GPL-3.0-only, as Felucca itself.
+
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 
 > Felucca is not actively maintained. I'm now developing [Fune](https://github.com/hugelton/Fune).
