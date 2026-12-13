@@ -1215,10 +1215,10 @@ static void synth_body(void)
     marquee_x(158, 76, 72, "BAZUKI&CHIPSY * 4 PACKS * ", now / 45u, C_HI);
     cv_rect(158, 90, 72, 6, C_LINE);
     cv_rect(158, 90, 44, 6, C_ACID);
-    cv_text(158, 99, &FONT_XS, "32 PRESETS", C_GRAY);
+    cv_text(158, 97, &FONT_XS, "32 PRESETS", C_GRAY);
     /* the Winamp footer: what the box really plays */
     { const char *st = "44.1kHz 24bit STEREO"; int32_t w = text_w(&FONT_XS, st);
-      cv_text((240 - w) / 2, 110, &FONT_XS, st, C_GRAY); }
+      cv_text((240 - w) / 2, 108, &FONT_XS, st, C_GRAY); }
 }
 
 static void synth_keys(void)
