@@ -924,9 +924,9 @@ impl Controller {
                 "No VENA package found: keep vena-usb-1.0.2.fwsc beside VENA-Flash.exe or in releases\\".into())));
             return false;
         };
-        if !self.with(|s| s.backup_saved.is_some()) {
+        if !self.with(|s| s.backup_saved.is_some() || !s.backups.is_empty()) {
             self.with(|s| s.alert = Some((AlertKind::Refused,
-                "SAVE BACKUP first. INSTALL VENA needs a backup made in this session.".into())));
+                "SAVE BACKUP first. INSTALL VENA needs a backup in Documents\\VENA\\backups (or made in this session).".into())));
             return false;
         }
         if !self.choose(|s| {
