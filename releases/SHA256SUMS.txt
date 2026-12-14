@@ -1,1 +1,2 @@
 1638ad178360be66ec882f2b940f1b7455ee295aea0e31fee4a4a632c977d6bd  vena-usb-1.0.1.fwsc
+af16568f04d32144c4be2feb631d596a5cba0000ab2b65b5183cb3fbc82cf0dc  vena-usb-1.0.2.fwsc

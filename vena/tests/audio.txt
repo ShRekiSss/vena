@@ -1,64 +1,354 @@
-# VENA: one note per preset, a WAV each (host render)
+# VENA: every preset, one note each (host render)
+# gain check: fail under -24 dBFS or over -2 dBFS, per preset
 wait 200
-wav p0-kik-bazuka.wav
-key 0 down 100 64
+wav p00-KIK-BAZUKA.wav
+peakreset
+key 0 down 48 100
 wait 900
 key 0 up
 wavstop
-wait 100
+expect peak_db_min -24
+expect peak_db_max -2
 turn SELECT 1
 wait 100
-wav p1-kik-chipsy.wav
-key 4 down 110 64
-wait 900
-key 4 up
-wavstop
-wait 100
-turn SELECT 1
-wait 100
-wav p2-kik-vena.wav
-key 0 down 120 64
+wait 200
+wav p01-KIK-CHIPSY.wav
+peakreset
+key 0 down 48 100
 wait 900
 key 0 up
 wavstop
-wait 100
+expect peak_db_min -24
+expect peak_db_max -2
 turn SELECT 1
 wait 100
-wav p3-kik-sousnitsa.wav
-key 2 down 90 64
+wait 200
+wav p02-KIK-VENA.wav
+peakreset
+key 0 down 48 100
 wait 900
-key 2 up
+key 0 up
 wavstop
-wait 100
+expect peak_db_min -24
+expect peak_db_max -2
 turn SELECT 1
 wait 100
-wav p4-bas-plotnenkaya.wav
-key 5 down 100 64
+wait 200
+wav p03-KIK-SOUSNITSA.wav
+peakreset
+key 0 down 48 100
 wait 900
-key 5 up
+key 0 up
 wavstop
-wait 100
+expect peak_db_min -24
+expect peak_db_max -2
 turn SELECT 1
 wait 100
-wav p5-bas-udali-serum.wav
-key 7 down 100 64
+wait 200
+wav p04-BAS-PLOTNENKAYA.wav
+peakreset
+key 0 down 48 100
 wait 900
-key 7 up
+key 0 up
 wavstop
-wait 100
+expect peak_db_min -24
+expect peak_db_max -2
 turn SELECT 1
 wait 100
-wav p6-bas-vena.wav
-key 9 down 100 64
+wait 200
+wav p05-BAS-UDALI-SERUM.wav
+peakreset
+key 0 down 48 100
 wait 900
-key 9 up
+key 0 up
 wavstop
-wait 100
+expect peak_db_min -24
+expect peak_db_max -2
 turn SELECT 1
 wait 100
-wav p7-bas-chipsy.wav
-key 12 down 100 64
+wait 200
+wav p06-BAS-VENA.wav
+peakreset
+key 0 down 48 100
 wait 900
-key 12 up
+key 0 up
 wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p07-BAS-CHIPSY.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p08-BAS-MONSTR.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p09-BAS-DIGI.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p10-BAS-SKRETCH.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p11-BAS-NOCH.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p12-LID-DIGI.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p13-LID-VENA.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p14-LID-CHIPSY.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p15-LID-MOLOT.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p16-LID-POKA-CHTO.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p17-LID-SKRETCH.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p18-PLAK-VENA.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p19-PLAK-DIGI.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p20-SKRETCH-1.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p21-SKRETCH-2.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p22-SKRETCH-VENA.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p23-SKRETCH-CHIPSY.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p24-FX-VZRYV.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p25-FX-VENA.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p26-PED-MONSTR.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p27-PED-NOCH.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p28-KIT-BAZUKI.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p29-KIT-CHIPSY.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p30-KIT-VENA.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
+wait 100
+wait 200
+wav p31-KIT-SOUSNITSA.wav
+peakreset
+key 0 down 48 100
+wait 900
+key 0 up
+wavstop
+expect peak_db_min -24
+expect peak_db_max -2
+turn SELECT 1
 wait 100

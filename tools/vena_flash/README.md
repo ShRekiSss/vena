@@ -16,7 +16,7 @@ VENA rebrand. Upstream source and docs: `README-UPSTREAM.md`; licence: `LICENSE`
 - the About dialog and the GitHub button point to this repository;
 - backups and the log go to `Documents\VENA` (`vena.log`);
 - the library lives in `%APPDATA%\VENA\library`;
-- at start it looks for `releases\vena-usb-1.0.1.fwsc` (or the same file loose)
+- at start it looks for `releases\vena-usb-1.0.2.fwsc` (or the same file loose)
   next to the exe or in the current directory, and preselects it as the
   firmware to install, so a double click is enough;
 - the firmware picker opens in that folder;
@@ -49,5 +49,5 @@ The MSVC toolchain builds the same source (the manifest then comes from
 ## State
 
 Built and smoke-tested on 2026-12-14 (112 upstream tests pass after the rebrand): the window opens, the preview shows an
-FM-1, the log finds `releases\vena-usb-1.0.1.fwsc`. **Not yet run against a real
+FM-1, the log finds `releases\vena-usb-1.0.2.fwsc`. **Not yet run against a real
 FM-1**: back up before flashing.

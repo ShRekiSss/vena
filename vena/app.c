@@ -113,6 +113,7 @@ typedef struct {
     uint8_t sus;
     uint8_t cat;                        /* CAT_* */
     uint8_t wave;                       /* WAVE_* : the carrier */
+    float boost;                        /* level trim: the 32 presets were measured quiet in the host audio test */
 } preset_t;
 
 static const float RATIO[] = {0.25f, 0.5f, 1.0f, 1.5f, 2.0f, 3.0f, 4.0f, 7.0f, 8.0f};
@@ -120,43 +121,43 @@ static const float RATIO[] = {0.25f, 0.5f, 1.0f, 1.5f, 2.0f, 3.0f, 4.0f, 7.0f, 8
 
 static const preset_t PRE[] = {
     /* KICK - "Bazuki" (roadmap 6.1) */
-    {"KIK-BAZUKA",     2,  96, 110,  36, CAT_KICK, WAVE_TRI},
-    {"KIK-CHIPSY",     5,  40,  70,  24, CAT_KICK, WAVE_SQR},
-    {"KIK-VENA",       3, 110,  90,  44, CAT_KICK, WAVE_SIN},
-    {"KIK-SOUSNITSA",  1,  80, 100,  30, CAT_KICK, WAVE_SIN},
+    {"KIK-BAZUKA",     2,  96, 110,  36, CAT_KICK, WAVE_TRI, 4.4f},
+    {"KIK-CHIPSY",     5,  40,  70,  24, CAT_KICK, WAVE_SQR, 3.5f},
+    {"KIK-VENA",       3, 110,  90,  44, CAT_KICK, WAVE_SIN, 11.4f},
+    {"KIK-SOUSNITSA",  1,  80, 100,  30, CAT_KICK, WAVE_SIN, 4.4f},
     /* BASS - "Plotnenkaya" (roadmap 6.2) */
-    {"BAS-PLOTNENKAYA",1,  60,  92, 110, CAT_BASS, WAVE_SAW},
-    {"BAS-UDALI SERUM",1,  88, 104,  96, CAT_BASS, WAVE_SAW},
-    {"BAS-VENA",       2,  72,  84, 104, CAT_BASS, WAVE_SQR},
-    {"BAS-CHIPSY",     5,  44,  76,  90, CAT_BASS, WAVE_SQR},
-    {"BAS-MONSTR",     0,  52,  60, 120, CAT_BASS, WAVE_SAW},
-    {"BAS-DIGI",       4,  96,  88,  84, CAT_BASS, WAVE_SQR},
-    {"BAS-SKRETCH",    7,  64,  72,  70, CAT_BASS, WAVE_TRI},
-    {"BAS-NOCH",       1,  40,  48, 127, CAT_BASS, WAVE_TRI},
+    {"BAS-PLOTNENKAYA",1,  60,  92, 110, CAT_BASS, WAVE_SAW, 3.7f},
+    {"BAS-UDALI SERUM",1,  88, 104,  96, CAT_BASS, WAVE_SAW, 3.6f},
+    {"BAS-VENA",       2,  72,  84, 104, CAT_BASS, WAVE_SQR, 9.0f},
+    {"BAS-CHIPSY",     5,  44,  76,  90, CAT_BASS, WAVE_SQR, 3.3f},
+    {"BAS-MONSTR",     0,  52,  60, 120, CAT_BASS, WAVE_SAW, 2.8f},
+    {"BAS-DIGI",       4,  96,  88,  84, CAT_BASS, WAVE_SQR, 3.3f},
+    {"BAS-SKRETCH",    7,  64,  72,  70, CAT_BASS, WAVE_TRI, 8.7f},
+    {"BAS-NOCH",       1,  40,  48, 127, CAT_BASS, WAVE_TRI, 2.8f},
     /* LEAD / DIGI (roadmap 6.3) */
-    {"LID-DIGI",       6, 100,  80,  66, CAT_LEAD, WAVE_SAW},
-    {"LID-VENA",       4, 112,  74,  72, CAT_LEAD, WAVE_SIN},
-    {"LID-CHIPSY",     8,  36,  90,  58, CAT_LEAD, WAVE_SQR},
-    {"LID-MOLOT",      3, 120, 118,  62, CAT_LEAD, WAVE_SAW},
-    {"LID-POKA CHTO",  2,  50,  40,  88, CAT_LEAD, WAVE_TRI},
-    {"LID-SKRETCH",    7,  84,  68,  50, CAT_LEAD, WAVE_SQR},
-    {"PLAK-VENA",      5,  70,  46,  40, CAT_LEAD, WAVE_TRI},
-    {"PLAK-DIGI",      6,  58,  60,  34, CAT_LEAD, WAVE_SQR},
+    {"LID-DIGI",       6, 100,  80,  66, CAT_LEAD, WAVE_SAW, 2.8f},
+    {"LID-VENA",       4, 112,  74,  72, CAT_LEAD, WAVE_SIN, 2.8f},
+    {"LID-CHIPSY",     8,  36,  90,  58, CAT_LEAD, WAVE_SQR, 11.0f},
+    {"LID-MOLOT",      3, 120, 118,  62, CAT_LEAD, WAVE_SAW, 4.6f},
+    {"LID-POKA CHTO",  2,  50,  40,  88, CAT_LEAD, WAVE_TRI, 2.8f},
+    {"LID-SKRETCH",    7,  84,  68,  50, CAT_LEAD, WAVE_SQR, 2.9f},
+    {"PLAK-VENA",      5,  70,  46,  40, CAT_LEAD, WAVE_TRI, 8.3f},
+    {"PLAK-DIGI",      6,  58,  60,  34, CAT_LEAD, WAVE_SQR, 3.0f},
     /* SCRATCH - "Skretchi" (roadmap 6.4) */
-    {"SKRETCH-1",      3,  30, 120,  20, CAT_SCRATCH, WAVE_SQR},
-    {"SKRETCH-2",      8,  64, 127,  16, CAT_SCRATCH, WAVE_SAW},
-    {"SKRETCH-VENA",   2,  20, 110,  28, CAT_SCRATCH, WAVE_TRI},
-    {"SKRETCH-CHIPSY", 6,  14, 100,  22, CAT_SCRATCH, WAVE_SQR},
+    {"SKRETCH-1",      3,  30, 120,  20, CAT_SCRATCH, WAVE_SQR, 4.2f},
+    {"SKRETCH-2",      8,  64, 127,  16, CAT_SCRATCH, WAVE_SAW, 4.0f},
+    {"SKRETCH-VENA",   2,  20, 110,  28, CAT_SCRATCH, WAVE_TRI, 10.2f},
+    {"SKRETCH-CHIPSY", 6,  14, 100,  22, CAT_SCRATCH, WAVE_SQR, 3.3f},
     /* FX / PAD (roadmap 6.5) */
-    {"FX-VZRYV",       7, 127,  90,   8, CAT_FX, WAVE_SIN},
-    {"FX-VENA",        4, 118,  70, 100, CAT_FX, WAVE_TRI},
-    {"PED-MONSTR",     3,  30,  30, 127, CAT_FX, WAVE_SIN},
-    {"PED-NOCH",       1,  24,  20, 127, CAT_FX, WAVE_TRI},
+    {"FX-VZRYV",       7, 127,  90,   8, CAT_FX, WAVE_SIN, 3.0f},
+    {"FX-VENA",        4, 118,  70, 100, CAT_FX, WAVE_TRI, 3.4f},
+    {"PED-MONSTR",     3,  30,  30, 127, CAT_FX, WAVE_SIN, 5.6f},
+    {"PED-NOCH",       1,  24,  20, 127, CAT_FX, WAVE_TRI, 2.8f},
     /* DRUM KITS - "Bazuki&Chipsy" (roadmap 6.6) */
-    {"KIT-BAZUKI",     2,  90, 112,  40, CAT_KIT, WAVE_SQR},
-    {"KIT-CHIPSY",     5,  48,  96,  32, CAT_KIT, WAVE_SQR},
-    {"KIT-VENA",       3, 100,  86,  48, CAT_KIT, WAVE_SIN},
-    {"KIT-SOUSNITSA",  1,  70, 104,  36, CAT_KIT, WAVE_TRI},
+    {"KIT-BAZUKI",     2,  90, 112,  40, CAT_KIT, WAVE_SQR, 4.6f},
+    {"KIT-CHIPSY",     5,  48,  96,  32, CAT_KIT, WAVE_SQR, 4.0f},
+    {"KIT-VENA",       3, 100,  86,  48, CAT_KIT, WAVE_SIN, 10.7f},
+    {"KIT-SOUSNITSA",  1,  70, 104,  36, CAT_KIT, WAVE_TRI, 4.6f},
 };
 #define NPRE ((int32_t)(sizeof PRE / sizeof PRE[0]))
 
@@ -406,7 +407,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     uint32_t i;
     float grit = (float)set.grit * (1.0f / 127.0f);
-    float gain = (float)master_q12 / 4096.0f * 8300000.0f;
+    /* the host audio test found every preset quiet: a per-preset trim and the velocity curve */
+    float gain = (float)master_q12 / 4096.0f * 8300000.0f
+               * PRE[(uint32_t)set.pre % (uint32_t)NPRE].boost * voice_vel;
     float trim = 1.0f / (1.0f + grit * 2.0f);
     float knob_attack = (float)set.attack * (1.0f / 127.0f);
     float knob_decay = (float)set.sus * (1.0f / 127.0f);

@@ -17,13 +17,13 @@
    например `C:\vena`.
 2. Внутри должны быть:
    - `VENA-Flash.exe`
-   - `releases\vena-usb-1.0.1.fwsc` — сама прошивка VENA.
+   - `releases\vena-usb-1.0.2.fwsc` — сама прошивка VENA.
 3. Запустите `VENA-Flash.exe` двойным щелчком. SmartScreen может сказать про
    неизвестного издателя: «Подробнее» → «Выполнить в любом случае» (подписи
    у файла нет).
 
 Откроется кремовое окно **VENA · FLASHER · FM-1**. Если в логе внизу есть
-строка `VENA firmware found: ...\releases\vena-usb-1.0.1.fwsc` — прошивка уже
+строка `VENA firmware found: ...\releases\vena-usb-1.0.2.fwsc` — прошивка уже
 выбрана, отдельно искать файл не нужно.
 
 ## Шаг 1. Бэкап — обязательно
@@ -60,7 +60,7 @@
 
 ## Честно о состоянии
 
-Прошивка `vena-usb-1.0.1.fwsc` собрана из этого репозитория
+Прошивка `vena-usb-1.0.2.fwsc` собрана из этого репозитория
 (`python tools/build.py vena --no-ble`, Bluetooth выключен), установщик
 собран из `tools/vena_flash`. На реальном FM-1 эта пара ещё не проверялась —
 поэтому бэкап на шаге 1 не формальность.
@@ -68,5 +68,5 @@
 ## Для программиста
 
 - Установщик: `tools/vena_flash` (Rust, GNU-сборка; см. его `README.md`).
-- Прошивка: `python tools/build.py vena --no-ble --release 1.0.1` → `vena/build/vena-usb-1.0.1.fwsc`.
+- Прошивка: `python tools/build.py vena --no-ble --release 1.0.2` → `vena/build/vena-usb-1.0.2.fwsc`.
 - Старый Python-лаунчер `tools/vena_launcher.py` остаётся как запасной путь.

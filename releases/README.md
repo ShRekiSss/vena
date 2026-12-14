@@ -1,13 +1,14 @@
 ﻿# releases
 
-`vena-usb-1.0.1.fwsc` — основная прошивка VENA 1.0.1 для FM-1 (USB; Bluetooth
+`vena-usb-1.0.2.fwsc` — основная прошивка VENA 1.0.2 для FM-1 (USB; Bluetooth
 выключен). Именно её ищет `VENA-Flash.exe` рядом с собой (папка `releases`
-или файл рядом с exe). Идентичность USB: `FM-1_79010001`.
+или файл рядом с exe). Идентичность USB: `FM-1_79010002`. В этой версии
+поднят гейн всех 32 пресетов и наконец работает громкость от velocity.
 
 SHA-256 (дублируется в `SHA256SUMS.txt`):
 
 ```
-1638ad178360be66ec882f2b940f1b7455ee295aea0e31fee4a4a632c977d6bd  vena-usb-1.0.1.fwsc
+af16568f04d32144c4be2feb631d596a5cba0000ab2b65b5183cb3fbc82cf0dc  vena-usb-1.0.2.fwsc
 ```
 
 `vena-usb-1.0.fwsc` — предыдущая сборка 1.0 (SHA-256
@@ -20,7 +21,7 @@ SHA-256 (дублируется в `SHA256SUMS.txt`):
 Пересобрать:
 
 ```sh
-python tools/build.py vena --no-ble --release 1.0.1
+python tools/build.py vena --no-ble --release 1.0.2
 ```
 
 Шрифты Barlow (OFL) лежат в `assets/fonts/`; без них сборка падает на

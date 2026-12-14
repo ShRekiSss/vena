@@ -235,7 +235,7 @@ fn bundled_vena_fw() -> Option<PathBuf> {
     }
     dirs.push(PathBuf::from("."));
         // the newest shipped build first; the 1.0 package still works for anyone who has it
-    let names = ["vena-usb-1.0.1.fwsc", "vena-usb-1.0.fwsc"];
+    let names = ["vena-usb-1.0.2.fwsc", "vena-usb-1.0.1.fwsc", "vena-usb-1.0.fwsc"];
     dirs.into_iter()
         .flat_map(|d| {
             let mut v: Vec<PathBuf> = Vec::new();
