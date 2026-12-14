@@ -13,13 +13,13 @@ use std::sync::Arc;
 /// section labels, Public Sans for text and keys, Space Mono for the LCD, data and the log. IBM Plex Mono
 /// (Latin, Cyrillic) follows each, for the letters they lack.
 const OURS: [(&str, &[u8]); 7] = [
-    ("cond", include_bytes!("../assets/PublicSans-Black.ttf")),   // keys, titles (FirmWave/Button)
-    ("tech", include_bytes!("../assets/PublicSans-Bold.ttf")),    // tabs, small labels (FirmWave/Body/Bold)
+    ("cond", include_bytes!("../assets/BarlowSemiCondensed-Bold.ttf")),   // keys, titles (FirmWave/Button)
+    ("tech", include_bytes!("../assets/BarlowSemiCondensed-SemiBold.ttf")),    // tabs, small labels (FirmWave/Body/Bold)
     ("plex", include_bytes!("../assets/SpaceMono-Regular.ttf")),  // values, the log (FirmWave/Data/Regular, Log)
     ("lcd", include_bytes!("../assets/SpaceMono-Bold.ttf")),      // the LCD (FirmWave/LCD)
-    ("logo", include_bytes!("../assets/LexendMega-Black.ttf")),   // the wordmark (FirmWave/Logo)
-    ("label", include_bytes!("../assets/LexendMega-Bold.ttf")),   // section labels, dialog title bands
-    ("body", include_bytes!("../assets/PublicSans-Medium.ttf")),  // running text (FirmWave/Body)
+    ("logo", include_bytes!("../assets/BarlowSemiCondensed-Bold.ttf")),   // the wordmark (FirmWave/Logo)
+    ("label", include_bytes!("../assets/BarlowSemiCondensed-SemiBold.ttf")),   // section labels, dialog title bands
+    ("body", include_bytes!("../assets/BarlowSemiCondensed-Medium.ttf")),  // running text (FirmWave/Body)
 ];
 const PLEX: &[u8] = include_bytes!("../assets/IBMPlexMono-Regular.ttf");
 

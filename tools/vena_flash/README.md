@@ -18,13 +18,20 @@ VENA rebrand. Upstream source and docs: `README-UPSTREAM.md`; licence: `LICENSE`
 - the library lives in `%APPDATA%\VENA\library`;
 - at start it looks for `releases\vena-usb-1.0.2.fwsc` (or the same file loose)
   next to the exe or in the current directory, and preselects it as the
-  firmware to install, so a double click is enough;
-- the firmware picker opens in that folder;
+  firmware to install;
+- a fourth key, **INSTALL VENA** (blood-red), selects that bundled package and
+  opens the write's review in one click. It still refuses to run before a
+  backup made in the same session and still asks for confirmation — only file
+  picking is skipped;
+- the window follows `docs/VENA-UI-SPEC.md`: grunge black ground, bone text,
+  blood 2 px rails, acid only for events, square corners, Barlow SemiCondensed
+  type (the firmware's font) and the bone skull as the app mark;
+- the firmware picker opens in the bundled package's folder;
 - Windows DPI awareness is set at startup (the GNU build has no manifest for
   it), so the window is not blurry on scaled displays.
 
-The flashing code, the protocol, the flash map and the UI layout are upstream's,
-unchanged.
+The flashing code and the protocol are upstream's, unchanged; the UI's colours,
+fonts and corner radius are VENA's.
 
 ## Build (Windows)
 

@@ -85,6 +85,8 @@ pub struct App {
     nudged: f64,
     /// m-bootloader was accepted when recommended: its review opens once planned.
     review_when_planned: bool,
+    /// INSTALL VENA was pressed: open the write's review once the plan is ready.
+    vena_review: bool,
     fonts: crate::fonts::Fonts,
     tab: Tab,
     /// Library tab: only what this unit's flash chip takes; betas too; the first row shown.
@@ -119,7 +121,7 @@ impl App {
         if tab == Tab::Library {
             ctl.load_library();
         }
-        App { ctl, dialog, noise: None, nudged: f64::NEG_INFINITY, review_when_planned: false, fonts, tab,
+        App { ctl, dialog, noise: None, nudged: f64::NEG_INFINITY, review_when_planned: false, vena_review: false, fonts, tab,
               lib_compatible: true, lib_beta: true, lib_first: 0, lib_scroll: 0.0, lib_query: String::new(), lib_favorites: false, op_open: None }
     }
 }
@@ -199,6 +201,15 @@ impl eframe::App for App {
             }
             self.review_when_planned = false;
         }
+        if self.vena_review && !st.busy {
+            if st.mode == Mode::Firmware && st.phase == Phase::Ready && st.alert.is_none()
+                && st.plan.as_ref().is_some_and(|p| p.ready) && self.dialog == Dialog::None {
+                self.dialog = if st.boot_first.is_some() { Dialog::TwoStep } else { Dialog::Review };
+            }
+            if self.dialog != Dialog::None {
+                self.vena_review = false;
+            }
+        }
         if st.library_review && !st.busy && st.alert.is_none() && self.dialog == Dialog::None {
             // library INSTALL planned: its review opens right away, over the LIBRARY tab (or the two steps
             // first, REQ-BOOT-01); the Device tab's firmware form shows the same choice
@@ -257,7 +268,7 @@ impl eframe::App for App {
         let vw = p.measure(&format!("v{}", env!("CARGO_PKG_VERSION")), "lcd", 13.0, 0.0) + 18.0;
         let vr = board.r(1500.0 - vw, 66.0, vw, 28.0);
         p.card(vr, fw::ACCENT_PRIMARY, 6.0, 0.0);
-        p.text(vr.center().x / s - board.o.x / s, 80.0, Align2::CENTER_CENTER, &format!("v{}", env!("CARGO_PKG_VERSION")), "lcd", 13.0, INK, 0.0);
+        p.text(vr.center().x / s - board.o.x / s, 80.0, Align2::CENTER_CENTER, &format!("v{}", env!("CARGO_PKG_VERSION")), "lcd", 13.0, fw::BLACK, 0.0);
         let pills = [(Some(Tab::Device), "DEVICE"), (Some(Tab::Library), "LIBRARY"), (None, "BACKUPS"), (None, "ABOUT")];
         let pw = |n: &str| p.measure(n, "cond", 14.0, 1.2) + 36.0;
         let mut tx = 1500.0 - vw - 16.0 - pills.iter().map(|(_, n)| pw(n) + 10.0).sum::<f32>();
@@ -266,8 +277,8 @@ impl eframe::App for App {
             let on = tab.is_some_and(|t| self.tab == t);
             let r = board.r(tx, 62.0, w, 36.0);
             let (c, h) = clicked(&format!("tab-{name}"), r);
-            // the active tab is cyan, as the DS Tab component's Active state (color/op/save)
-            p.card(r, if on { fw::CYAN } else { fw::SURFACE_CARD }, 18.0, if on || (h && !modal) { 3.0 } else { 0.0 });
+            // VENA: the active tab/page is blood, like the page marker on the FM-1 screen
+            p.card(r, if on { fw::ACCENT_TAB } else { fw::SURFACE_CARD }, 18.0, if on || (h && !modal) { 3.0 } else { 0.0 });
             p.text(tx + w / 2.0, 80.0, Align2::CENTER_CENTER, name, "cond", 14.0, INK, 1.2);
             if c && !modal {
                 match tab {
@@ -421,31 +432,43 @@ impl eframe::App for App {
 
         // ---- operations: backup saves at once; restore and firmware open their form ----
         p.label(38.0, 670.0, "OPERATIONS", None);
+        // VENA's operations: three file-picking keys and the one-click INSTALL VENA key.
+        // The last one still asks for a backup and for review — it only skips choosing a file.
         let keys = [
-            // labels as in Figma (W8 · 101:4991)
             (Mode::Backup, "SAVE", "BACKUP", Icon::Backup),
             (Mode::Restore, "RESTORE", "BACKUP", Icon::Restore),
             (Mode::Firmware, "INSTALL", "FIRMWARE", Icon::Chip),
+            (Mode::Firmware, "INSTALL", "VENA", Icon::Chip),
         ];
-        let kw = (853.0 - 2.0 * 14.0) / 3.0;
+        let gap = 12.0;
+        let kw = (853.0 - 3.0 * gap) / 4.0;
         for (i, (mode, t1, t2, icon)) in keys.iter().enumerate() {
-            let x = 38.0 + i as f32 * (kw + 14.0);
+            let x = 38.0 + i as f32 * (kw + gap);
             let r = board.r(x, 684.0, kw, 64.0);
-            let (c, h) = clicked(&format!("op{i}"), r); // ids must be unique: two keys say BACKUP
-            let on = self.op_open == Some(*mode);
-            // FirmWave Operation key (Figma Option A): SAVE cyan, RESTORE pink, INSTALL lilac
-            let fill = match mode { Mode::Backup => fw::OP_SAVE, Mode::Restore => fw::OP_RESTORE, _ => fw::OP_INSTALL };
+            let (c, h) = clicked(&format!("op{i}"), r); // ids must be unique: three keys say INSTALL/BACKUP
+            let on = self.op_open == Some(*mode) && i != 3;
+            // the blood key is the VENA shortcut; the others stay flat, bone on black
+            let fill = if i == 3 { fw::BLOOD } else { KEY_TOP };
             key_fill(&p, r, fill, h && active, !active && !on);
-            draw_icon(&p, *icon, x + 20.0, 699.0, 34.0, KEYINK);
-            p.text(x + 66.0, 705.0, Align2::LEFT_CENTER, t1, "cond", 17.0, KEYINK, 1.0);
-            p.text(x + 66.0, 727.0, Align2::LEFT_CENTER, t2, "cond", 17.0, KEYINK, 1.0);
-            led(&p, board.p(x + kw - 24.0, 716.0), on);
+            draw_icon(&p, *icon, x + 16.0, 699.0, 30.0, KEYINK);
+            p.text(x + 54.0, 705.0, Align2::LEFT_CENTER, t1, "cond", 16.0, KEYINK, 1.0);
+            p.text(x + 54.0, 727.0, Align2::LEFT_CENTER, t2, "cond", 16.0, KEYINK, 1.0);
+            if i != 3 {
+                led(&p, board.p(x + kw - 20.0, 716.0), on);
+            }
             if c && active {
-                self.op_open = Some(*mode);
-                if *mode == Mode::Backup {
-                    self.ctl.save_backup();
+                if i == 3 {
+                    if self.ctl.install_vena() {
+                        self.op_open = Some(Mode::Firmware);
+                        self.vena_review = true;
+                    }
                 } else {
-                    self.ctl.select_mode(*mode);
+                    self.op_open = Some(*mode);
+                    if *mode == Mode::Backup {
+                        self.ctl.save_backup();
+                    } else {
+                        self.ctl.select_mode(*mode);
+                    }
                 }
             } else if c && !modal {
                 self.nudged = now;
@@ -1102,7 +1125,7 @@ impl App {
                       Vitkauskas (MIT), renamed and retuned for the VENA 1.0 firmware of this fork.".into(), INK),
                     (String::new(), INK),
                     ("Bootloader and flash loader: m-bootloader (MIT). Protocol after jl-uboot-tool by \
-                      kagaimiq (MIT). Fonts: Lexend Mega, Public Sans, Space Mono and IBM Plex Mono (OFL).".into(), DIM),
+                      kagaimiq (MIT). Fonts: Barlow (OFL), Space Mono and IBM Plex Mono (OFL).".into(), DIM),
                     (String::new(), INK),
                     ("Unofficial: not affiliated with M-VAVE or JieLi.".into(), DIM),
                     (String::new(), INK),
@@ -1313,15 +1336,13 @@ impl Painter<'_> {
         self.pill(r, fill, radius, 3.0, shadow);
     }
     /// A card with an outline of its own width: pills, tags and fields
-    fn pill(&self, r: Rect, fill: Color32, radius: f32, border: f32, shadow: f32) {
+    fn pill(&self, r: Rect, fill: Color32, _radius: f32, border: f32, _shadow: f32) {
+        // VENA's screens are square: no rounded corners, no shadows, 2 px blood rails
         let s = self.b.s;
-        let cr = CornerRadius::same((radius * s).round().min(255.0) as u8);
-        if shadow > 0.0 {
-            self.p.rect_filled(r.translate(vec2(shadow * s, shadow * s)), cr, fw::SHADOW_DEFAULT);
-        }
+        let cr = CornerRadius::ZERO;
         self.p.rect_filled(r, cr, fill);
         if border > 0.0 {
-            self.p.rect_stroke(r, cr, Stroke::new(border * s, fw::BORDER_DEFAULT), StrokeKind::Inside);
+            self.p.rect_stroke(r, cr, Stroke::new(2.0 * s, fw::BORDER_DEFAULT), StrokeKind::Inside);
         }
     }
     fn frame(&self, r: Rect, color: Color32, width: f32) {
@@ -1437,7 +1458,7 @@ fn vena_skull(p: &Painter, x: f32, y: f32, size: f32) {
         p.p.rect_filled(r(x0, y0, w, h), CornerRadius::ZERO, fw::BONE);
     };
     let hole = |x0: f32, y0: f32, w: f32, h: f32| {
-        p.p.rect_filled(r(x0, y0, w, h), CornerRadius::ZERO, INK);
+        p.p.rect_filled(r(x0, y0, w, h), CornerRadius::ZERO, fw::BLACK);
     };
     hole(28.0, 28.0, 200.0, 200.0);
     p.p.rect_stroke(r(8.0, 8.0, 240.0, 240.0), CornerRadius::ZERO, Stroke::new(20.0 * k, fw::BLOOD), StrokeKind::Inside);

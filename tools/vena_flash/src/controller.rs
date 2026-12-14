@@ -914,6 +914,31 @@ impl Controller {
         self.replan();
     }
 
+    /// The one-click INSTALL VENA key: the package shipped beside the exe is already
+    /// chosen at start. A backup made in this session is required, and the write still
+    /// goes through the same review and confirmation as any other — this key only
+    /// skips the file picking, never the safety steps.
+    pub fn install_vena(&self) -> bool {
+        let Some(path) = bundled_vena_fw() else {
+            self.with(|s| s.alert = Some((AlertKind::Refused,
+                "No VENA package found: keep vena-usb-1.0.2.fwsc beside VENA-Flash.exe or in releases\\".into())));
+            return false;
+        };
+        if !self.with(|s| s.backup_saved.is_some()) {
+            self.with(|s| s.alert = Some((AlertKind::Refused,
+                "SAVE BACKUP first. INSTALL VENA needs a backup made in this session.".into())));
+            return false;
+        }
+        if !self.choose(|s| {
+            if s.busy { return false; }
+            s.mode = Mode::Firmware;
+            s.files.insert(file_key(FileKind::Firmware), path);
+            true
+        }) { return false; }
+        self.replan();
+        true
+    }
+
     /// Two steps (REQ-BOOT-01): m-bootloader first, for review as any write;
     /// once it is written the firmware, still chosen, is planned and reviewed.
     pub fn bootloader_then_firmware(&self) {
