@@ -31,7 +31,7 @@ const KEYLINE: Color32 = fw::BORDER_DEFAULT;
 const KEYINK: Color32 = fw::INK_PRIMARY;
 const LCD1: Color32 = fw::LCD_NORMAL;
 const LCD2: Color32 = fw::LCD_NORMAL;
-const LCDINK: Color32 = fw::INK_PRIMARY;
+const LCDINK: Color32 = hex(0x1010C8); // blue-on-acid, like the ANAL AUDIO stickers
 const NOW: Color32 = fw::ACCENT_BRAND;
 const WARN: Color32 = fw::ACCENT_BRAND;
 const BAD: Color32 = fw::MAP_BOOT;
@@ -279,7 +279,7 @@ impl eframe::App for App {
             let (c, h) = clicked(&format!("tab-{name}"), r);
             // VENA: the active tab/page is blood, like the page marker on the FM-1 screen
             p.card(r, if on { fw::ACCENT_TAB } else { fw::SURFACE_CARD }, 18.0, if on || (h && !modal) { 3.0 } else { 0.0 });
-            p.text(tx + w / 2.0, 80.0, Align2::CENTER_CENTER, name, "cond", 14.0, INK, 1.2);
+            p.text(tx + w / 2.0, 80.0, Align2::CENTER_CENTER, name, "cond", 14.0, if on { fw::BONE } else { INK }, 1.2);
             if c && !modal {
                 match tab {
                     Some(t) if !on => {
@@ -447,8 +447,13 @@ impl eframe::App for App {
             let r = board.r(x, 684.0, kw, 64.0);
             let (c, h) = clicked(&format!("op{i}"), r); // ids must be unique: three keys say INSTALL/BACKUP
             let on = self.op_open == Some(*mode) && i != 3;
-            // the blood key is the VENA shortcut; the others stay flat, bone on black
-            let fill = if i == 3 { fw::BLOOD } else { KEY_TOP };
+            // collage stickers: acid backup, magenta restore, violet firmware, blood VENA
+            let fill = match i {
+                0 => fw::ACCENT_PRIMARY,
+                1 => fw::OP_RESTORE,
+                2 => fw::OP_INSTALL,
+                _ => fw::OP_VENA,
+            };
             key_fill(&p, r, fill, h && active, !active && !on);
             draw_icon(&p, *icon, x + 16.0, 699.0, 30.0, KEYINK);
             p.text(x + 54.0, 705.0, Align2::LEFT_CENTER, t1, "cond", 16.0, KEYINK, 1.0);
@@ -815,9 +820,14 @@ impl App {
              else if stock { "stock bootloader: no recovery from the keys".into() }
              else { format!("bootloader {}", d.bootloader) },
              if stock { Some(("INSTALL", 1)) } else { None }),
-            ("BACKUP", st.backup_saved.is_some(),
-             match &st.backup_saved { Some(n) => format!("saved this session · {n}"), None => "none of this session yet".into() },
-             if st.backup_saved.is_none() { Some(("SAVE", 2)) } else { None }),
+            ("BACKUP", st.backup_saved.is_some() || !st.backups.is_empty(),
+             match (&st.backup_saved, st.backups.len()) {
+                 (Some(n), _) => format!("saved this session · {n}"),
+                 (None, 1) => format!("on disk · {}", st.backups[0].name),
+                 (None, n) if n > 1 => format!("{n} on disk in Documents\\VENA\\backups"),
+                 _ => "none yet: SAVE BACKUP first".into(),
+             },
+             if st.backup_saved.is_some() || !st.backups.is_empty() { None } else { Some(("SAVE", 2)) }),
             ("FIRMWARE", d.app_ok,
              if d.app_ok { format!("{} · checks OK", d.firmware_shown()) } else { format!("{}: reinstall it from LIBRARY", d.app) },
              None),

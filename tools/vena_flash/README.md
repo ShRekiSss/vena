@@ -23,9 +23,10 @@ VENA rebrand. Upstream source and docs: `README-UPSTREAM.md`; licence: `LICENSE`
   opens the write's review in one click. It still refuses to run before a
   backup in `Documents\VENA\backups` and still asks for confirmation — only file
   picking is skipped;
-- the window follows `docs/VENA-UI-SPEC.md`: grunge black ground, bone text,
-  blood 2 px rails, acid only for events, square corners, Barlow SemiCondensed
-  type (the firmware's font) and the bone skull as the app mark;
+- the window is the bright collage of `docs/VENA-UI-SPEC.md`, kept legible:
+  bone ground, black type, an acid LCD with blue letters, acid/magenta/violet
+  sticker keys (the VENA one blood), blood 2 px rails, square corners, Barlow
+  SemiCondensed type (the firmware's font) and the bone skull as the app mark;
 - the firmware picker opens in the bundled package's folder;
 - Windows DPI awareness is set at startup (the GNU build has no manifest for
   it), so the window is not blurry on scaled displays.
