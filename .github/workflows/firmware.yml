@@ -1,8 +1,5 @@
-# VENA 1.0: builds the firmware and runs the host simulator's tests.
-#
-# Everything the build fetches is pinned in tools/toolchain.lock (JieLi's clang 4.0.1 for pi32v2, the AC79 SDK,
-# uv) and uv.lock (Python and its packages); the actions below are pinned by commit. A tag vX.Y[.Z] also makes a
-# GitHub release with the .fwsc and its SHA-256.
+# VENA 2.0 (MONO2K base): build the firmware and run the MONO2K host harness.
+# A tag vX.Y[.Z] also makes a GitHub release with the .fwsc and its SHA-256.
 name: firmware
 
 on:
@@ -27,22 +24,14 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
 
       - name: Toolchain (pinned)
-        # jieli + ac79-sdk: the Linux toolchain and the SDK's three files; uv + python: .venv from uv.lock.
         run: tools/ci_step.sh toolchain.log -- tools/setup_toolchain.sh --only jieli,ac79-sdk,uv,python
 
       - name: Host simulator
-        run: tools/ci_step.sh host.log -- .venv/bin/python tools/build.py vena --host
-
-      - name: Tests
-        # Each script is a run of the simulated FM-1; vena_host exits 1 when an expectation fails.
         run: |
           set -eu
-          mkdir -p vena/build/shots
-          for t in screens screens2 audio persist seq midi; do
-            echo "::group::$t"
-            tools/ci_step.sh "test-$t.log" -- ./vena/build/host/vena_host "vena/tests/$t.txt" vena/build/shots
-            echo "::endgroup::"
-          done
+          mkdir -p build/host
+          cc -O2 -Wall -Wno-unused-function -Ifirmware/src -Ifirmware/gen -o build/host/m2k_host host/m2k_host.c -lm
+          build/host/m2k_host build/host
 
       - name: Firmware
         id: firmware
@@ -50,27 +39,26 @@ jobs:
           set -eu
           if [ "${GITHUB_REF_TYPE}" = tag ]; then
             v="${GITHUB_REF_NAME#v}"
-            tools/ci_step.sh firmware.log -- .venv/bin/python tools/build.py vena --no-ble --release "$v"
+            tools/ci_step.sh firmware.log -- .venv/bin/python tools/fm1/build.py --release "$v"
           else
-            tools/ci_step.sh firmware.log -- .venv/bin/python tools/build.py vena --no-ble
+            tools/ci_step.sh firmware.log -- .venv/bin/python tools/fm1/build.py
           fi
           echo "version=${v:-dev}" >> "$GITHUB_OUTPUT"
-          ls -l vena/build/*.fwsc
+          ls -l build/fm1/*.fwsc
 
       - name: Upload the package
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: vena-fwsc
           path: |
-            vena/build/*.fwsc
-            vena/build/firmware*.json
+            build/fm1/*.fwsc
           if-no-files-found: error
 
-      - name: Upload the screens and renders
+      - name: Upload the renders
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: host-renders
-          path: vena/build/shots
+          path: build/host
           if-no-files-found: warn
 
   release:

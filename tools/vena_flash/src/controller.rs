@@ -224,7 +224,7 @@ pub struct Shared {
     pub library_choice: Option<String>,
 }
 
-/// The VENA package shipped beside the exe: `releases/vena-usb-1.0.fwsc` or the same file loose,
+/// The VENA package shipped beside the exe: `releases/vena-usb-2.0.fwsc`, falling back to 1.0.2,
 /// next to the program or in the directory it was started from.
 fn bundled_vena_fw() -> Option<PathBuf> {
     let mut dirs: Vec<PathBuf> = Vec::new();
@@ -235,7 +235,7 @@ fn bundled_vena_fw() -> Option<PathBuf> {
     }
     dirs.push(PathBuf::from("."));
         // the newest shipped build first; the 1.0 package still works for anyone who has it
-    let names = ["vena-usb-1.0.2.fwsc", "vena-usb-1.0.1.fwsc", "vena-usb-1.0.fwsc"];
+    let names = ["vena-usb-2.0.fwsc", "vena-usb-1.0.2.fwsc", "vena-usb-1.0.1.fwsc", "vena-usb-1.0.fwsc"];
     dirs.into_iter()
         .flat_map(|d| {
             let mut v: Vec<PathBuf> = Vec::new();
@@ -921,7 +921,7 @@ impl Controller {
     pub fn install_vena(&self) -> bool {
         let Some(path) = bundled_vena_fw() else {
             self.with(|s| s.alert = Some((AlertKind::Refused,
-                "No VENA package found: keep vena-usb-1.0.2.fwsc beside VENA-Flash.exe or in releases\\".into())));
+                "No VENA package found: keep vena-usb-2.0.fwsc beside VENA-Flash.exe or in releases\\".into())));
             return false;
         };
         if !self.with(|s| s.backup_saved.is_some() || !s.backups.is_empty()) {

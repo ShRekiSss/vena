@@ -1,5 +1,9 @@
 # Credits
 
+- **Sequencist / Inigo Hernandez** ([MONO2K](https://github.com/InigoHernandez/mono2k)): the six
+  machines, 64-step sequencer with parameter locks and trig conditions, lofi bus, the CIRCUIT /
+  TIDE / SUSPEND / LANTERN factory patterns, the 1-bit screen and the host harness that VENA 2.0
+  is built from (GPL-3.0-only; full notices in `firmware/fm1/README.md`).
 - **Leo Kuroshita** ([@kurogedelic](https://github.com/kurogedelic), [Hügelton Instruments](https://hugelton.com)):
   Felucca, the firmware this base grew from, and felucca-bsp, which it is built on. Much of fm1-base is his code,
   used under MPL-2.0 with his permission ([hugelton/felucca-bsp#4](https://github.com/hugelton/felucca-bsp/issues/4)).

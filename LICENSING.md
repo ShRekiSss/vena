@@ -1,5 +1,14 @@
 # Licensing
 
+**VENA 2.0 firmware is GPL-3.0-only** (`firmware/`, `tools/fm1/`, `host/m2k*.c`): this is MONO2K's
+source, by Sequencist / Inigo Hernandez, and the open FM-1 platform it stands on (Felucca, CS-1,
+SLOOP, Dinghy and the other credits in `docs/mono2k/README.md`). The full text is in
+`LICENSE-MONO2K-GPL-3.0.txt`; every imported source file keeps its upstream SPDX header and
+copyright. The firmware is built and distributed as GPL-3.0-only. The old VENA 1.0 sources
+(`vena/`, `device/`, `tools/build.py`, …) remain under MPL-2.0; they are not part of the 2.0 build.
+`tools/vena_flash` (VENA-Flash.exe) stays an MIT fork of FirmWave, and docs written for this repo
+are MPL-2.0.
+
 **fm1-base is MPL-2.0** (full text in `LICENSE`), file by file: every source file carries an
 `SPDX-License-Identifier: MPL-2.0` header. If you change one of these files and distribute it, publish your change to
 that file under MPL-2.0. Your own files, such as an app built on fm1-base, may use any licence, closed ones included.
