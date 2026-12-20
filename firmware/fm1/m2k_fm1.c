@@ -242,6 +242,11 @@ static void screen_frame(void)
  * is four pixels: a strip is turned a byte at a time, beside the sound. */
 #define VENA_BG    RGB(36, 30, 28)
 #define VENA_BONE  RGB(236, 231, 220)
+/* MONO2K's 1-bit pixel type needs the panel's full swing: its dither and hairlines
+ * turn to mush when the two colours are close. The boot plate keeps VENA's warmer
+ * pair; the working pages get black and paper-white. SCRN still swaps them. */
+#define LCD_PAPER  RGB(0, 0, 0)
+#define LCD_INK    RGB(255, 253, 245)
 #define VENA_BLOOD RGB(255, 42, 26)
 #define VENA_DIM   RGB(88, 78, 70)
 #define VENA_GRAY  RGB(200, 190, 172)
@@ -253,7 +258,7 @@ static void screen_init(void)
     uint32_t v, k;
     for (v = 0; v < 16u; v++)
         for (k = 0; k < 4u; k++)
-            nib[v][k] = be16(v >> (3u - k) & 1u ? VENA_BONE : VENA_BG);
+            nib[v][k] = be16(v >> (3u - k) & 1u ? LCD_INK : LCD_PAPER);
 }
 
 /* VENA's boot screen, in the panel's own colours (the core is 1 bit): an ANAL AUDIO masthead,
