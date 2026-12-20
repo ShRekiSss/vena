@@ -10,7 +10,7 @@ VENA rebrand. Upstream source and docs: `README-UPSTREAM.md`; licence: `LICENSE`
 
 ## What this fork changes
 
-- name, window title, About text and version resource: **VENA-Flash 1.0.0**;
+- name, window title, About text and version resource: **VENA-Flash 2.0.0**;
 - `docs/vena.ico` as the program and window icon;
 - masthead: `VENA · FLASHER · FM-1`, tagline `FOR THE M-VAVE FM-1 · VENA 1.0`;
 - the About dialog and the GitHub button point to this repository;
@@ -28,7 +28,7 @@ VENA rebrand. Upstream source and docs: `README-UPSTREAM.md`; licence: `LICENSE`
   bright collage palette;
 - the window is the bright collage of `docs/VENA-UI-SPEC.md`, kept legible:
   bone ground, black type, an acid LCD with blue letters, acid/magenta/violet
-  sticker keys (the VENA one blood), blood 2 px rails, square corners, Barlow
+  sticker keys (the VENA one blood), blood 2 px rails, square corners, Oswald
   SemiCondensed type (the firmware's font) and the bone skull as the app mark;
 - the firmware picker opens in the bundled package's folder;
 - Windows DPI awareness is set at startup (the GNU build has no manifest for

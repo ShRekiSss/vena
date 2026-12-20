@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-only */
+﻿/* SPDX-License-Identifier: GPL-3.0-only */
 /* MONO2K on the M-VAVE FM-1: the core (firmware/src) on the open FM-1 platform (src/platform.c: CS-1's, after
  * Dinghy, SLOOP and Felucca; README.md says whose is what): this unit, the platform and the glue; the core is
  * its own unit (both carry statics of the same names).
@@ -213,6 +213,7 @@ static uint16_t be16(uint16_t c) { return (uint16_t)((c >> 8) | (c << 8)); }
 
 static uint32_t frame_ms;
 static uint8_t screen_all;                      /* the panel was drawn over (an update that stopped): all of it again */
+static uint32_t vena_tear_until, vena_tear_y, vena_page = 0xFFFFFFFFu;  /* VENA's page-change glitch */
 static void app_screen_lost(void) { screen_all = 1; }
 
 static void screen_frame(void)
@@ -341,7 +342,7 @@ static void vena_boot_frame(uint32_t dt)
                 vb_rect(136 + dx, 88, 16, 1, VENA_BG);
             }
         }
-        vb_text(108, 106, &FONT_S, "1.0", VENA_BLOOD);
+        vb_text(108, 106, &FONT_S, "2.0", VENA_BLOOD);
         {
             int32_t sx = 54, sw;
             vb_text(sx, 126, &FONT_S, "FREE FW", VENA_BONE);
@@ -420,6 +421,23 @@ static void screen_send(void)                   /* one strip, if the last has go
             o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; o[3] = a[3];
             o[4] = b[0]; o[5] = b[1]; o[6] = b[2]; o[7] = b[3];
         }
+    /* VENA's chrome over the core's 1-bit frame: blood rails, rivets, a sparse
+     * CRT raster and the two-bar VHS tear on a page change. */
+    for (y = 0; y < ROWS; y++) {
+        uint32_t gy = s * ROWS + y, i, k;
+        for (i = 0; i < n; i++)
+            for (k = 0; k < 8u; k++) {
+                uint32_t x = (c0 + i) * 8u + k;
+                uint16_t *q = &px[y * n * 8u + i * 8u + k];
+                if (x < 2u || x >= 238u || gy < 2u || gy >= 238u) *q = be16(VENA_BLOOD);
+                else if (x < 3u || x >= 237u || gy < 3u || gy >= 237u) *q = be16(LCD_PAPER);
+                else if (((x >= 5u && x < 8u) || (x >= 232u && x < 235u)) &&
+                         ((gy >= 5u && gy < 8u) || (gy >= 232u && gy < 235u))) *q = be16(VENA_BONE);
+                else if (fm1_ms < vena_tear_until && gy >= vena_tear_y && gy < vena_tear_y + 3u) *q = be16(VENA_BLOOD);
+                else if (fm1_ms < vena_tear_until && gy >= vena_tear_y + 3u && gy < vena_tear_y + 5u) *q = be16(VENA_ACID);
+                else if ((gy < 24u || gy > 215u) && gy % 3u == 0u && *q == be16(LCD_INK)) *q = be16(VENA_DIM);
+            }
+    }
     memcpy(shown + s * ROWS * 30u, src, ROWS * 30u);
     if (M2K_FM1_DIAG && s < 2u) {               /* the meter over the first two strips (resent each frame) */
         uint16_t red = be16(RGB(255, 0, 0));
@@ -589,6 +607,16 @@ static void app_loop(void)
     if (M2K_FM1_DIAG) diag_tick(fresh);
     render_ahead();
     take_panel();
+    {
+        int pg = m2k_ui_page();
+        if (vena_page == 0xFFFFFFFFu) vena_page = (uint32_t)pg;
+        if ((uint32_t)pg != vena_page) {
+            vena_page = (uint32_t)pg;
+            vena_tear_until = fm1_ms + 120u;       /* VHS tear, 120 ms, no fade */
+            vena_tear_y = (fm1_ms >> 3) % 220u;
+            screen_all = 1;
+        }
+    }
     midi_drain();
     render_ahead();
     midi_drain();

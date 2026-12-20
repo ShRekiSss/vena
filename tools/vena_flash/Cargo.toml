@@ -1,6 +1,6 @@
 ﻿[package]
 name = "vena-flash"
-version = "1.0.0"
+version = "2.0.0"
 edition = "2024"
 description = "VENA-Flash: back up, restore and install the VENA firmware on the M-VAVE FM-1 through the chip's USB download mode (a rebrand of FirmWave, MIT)"
 license = "MIT"

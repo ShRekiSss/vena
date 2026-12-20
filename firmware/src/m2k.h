@@ -231,3 +231,5 @@ void m2k_mute(int t);                               /* mute or unmute a track of
 void m2k_tempo(int d);                              /* the tempo up or down by d BPM */
 
 #endif
+int m2k_ui_page(void);                               /* VENA: the page in view, for its VHS tear */
+void m2k_ui_toast(const char **a, const char **b, uint32_t *since);

@@ -35,7 +35,7 @@ marquee, мигающая кислота; внутренние страницы 
 ## Установка
 
 1. Возьми **`VENA-2.0-windows.zip`**: внутри `VENA-Flash.exe`, `releases\vena-usb-2.0.fwsc` и
-   `INSTALL-RU.md`.
+   `INSTALL-RU.md`, управление — [`docs/QUICKSTART-RU.md`](docs/QUICKSTART-RU.md).
 2. Подключи FM-1, нажми **SAVE BACKUP** — файл уйдёт в `Документы\VENA\backups`. Скопируй его
    на флешку.
 3. Переведи синт в download mode (выключи, зажми REC, включи), нажми красную **INSTALL VENA**:

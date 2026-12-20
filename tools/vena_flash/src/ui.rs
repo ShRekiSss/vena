@@ -1135,7 +1135,7 @@ impl App {
                       Vitkauskas (MIT), renamed and retuned for the VENA 1.0 firmware of this fork.".into(), INK),
                     (String::new(), INK),
                     ("Bootloader and flash loader: m-bootloader (MIT). Protocol after jl-uboot-tool by \
-                      kagaimiq (MIT). Fonts: Barlow (OFL), Space Mono and IBM Plex Mono (OFL).".into(), DIM),
+                      kagaimiq (MIT). Fonts: Oswald and IBM Plex Mono (OFL); Space Mono for the LCD.".into(), DIM),
                     (String::new(), INK),
                     ("Неофициально: не связано с M-VAVE или JieLi.".into(), DIM),
                     (String::new(), INK),

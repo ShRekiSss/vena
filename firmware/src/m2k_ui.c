@@ -5531,3 +5531,11 @@ const uint8_t *m2k_leds(void)
     if (ui.latch) B[ui.latch - 1] = blink ? 255 : 0;   /* a latched layer's button blinks */
     return L;
 }
+/* VENA's platform overlay: the page for the VHS tear, the toast for its frame. */
+int m2k_ui_page(void) { return ui.page; }
+void m2k_ui_toast(const char **a, const char **b, uint32_t *since)
+{
+    *a = ui.toast;
+    *b = ui.toast2;
+    *since = ui.toast_t;
+}
