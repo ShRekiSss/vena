@@ -13,13 +13,13 @@ use std::sync::Arc;
 /// section labels, Public Sans for text and keys, Space Mono for the LCD, data and the log. IBM Plex Mono
 /// (Latin, Cyrillic) follows each, for the letters they lack.
 const OURS: [(&str, &[u8]); 7] = [
-    ("cond", include_bytes!("../assets/BarlowSemiCondensed-Bold.ttf")),   // keys, titles (FirmWave/Button)
-    ("tech", include_bytes!("../assets/BarlowSemiCondensed-SemiBold.ttf")),    // tabs, small labels (FirmWave/Body/Bold)
-    ("plex", include_bytes!("../assets/SpaceMono-Regular.ttf")),  // values, the log (FirmWave/Data/Regular, Log)
-    ("lcd", include_bytes!("../assets/SpaceMono-Bold.ttf")),      // the LCD (FirmWave/LCD)
-    ("logo", include_bytes!("../assets/BarlowSemiCondensed-Bold.ttf")),   // the wordmark (FirmWave/Logo)
-    ("label", include_bytes!("../assets/BarlowSemiCondensed-SemiBold.ttf")),   // section labels, dialog title bands
-    ("body", include_bytes!("../assets/BarlowSemiCondensed-Medium.ttf")),  // running text (FirmWave/Body)
+    ("cond", include_bytes!("../assets/Oswald-Bold.ttf")),        // keys, titles (Latin + Cyrillic)
+    ("tech", include_bytes!("../assets/Oswald-SemiBold.ttf")),    // tabs, small labels
+    ("plex", include_bytes!("../assets/SpaceMono-Regular.ttf")),  // values, the log
+    ("lcd", include_bytes!("../assets/SpaceMono-Bold.ttf")),      // the LCD
+    ("logo", include_bytes!("../assets/Oswald-Bold.ttf")),        // the wordmark
+    ("label", include_bytes!("../assets/Oswald-SemiBold.ttf")),   // section labels, dialog title bands
+    ("body", include_bytes!("../assets/Oswald-Medium.ttf")),      // running text
 ];
 const PLEX: &[u8] = include_bytes!("../assets/IBMPlexMono-Regular.ttf");
 

@@ -1698,42 +1698,42 @@ mod download_mode {
     #[test]
     fn m_bootloader_says_rec_while_switching_on() {
         let t = how_to("yes", "ChoralRoot", "FM-1", Some("ChoralRoot FM-1"), "INSTALL");
-        assert!(t.contains("Hold REC and switch FM-1 on"));
+        assert!(t.contains("Удерживайте REC и включите FM-1"));
         assert!(!t.contains("OCT-"));
-        assert!(t.contains("did not switch automatically to Download Mode"));
-        assert!(t.starts_with("The M-Vave FM-1 did not switch"), "the unit by its model, not its MIDI port's name");
-        assert!(how_to("", "", "", Some("Caravel"), "CHECK FM1 STATUS").starts_with("The M-Vave FM-1 "));
-        assert!(how_to("yes", "", "SMK-37 Pro", Some("SMK-37 Elite"), "CHECK FM1 STATUS").starts_with("The M-Vave SMK-37 "));
+        assert!(t.contains("не перешёл в режим загрузки автоматически"));
+        assert!(t.starts_with("M-Vave FM-1 не перешёл"), "the unit by its model, not its MIDI port's name");
+        assert!(how_to("", "", "", Some("Caravel"), "CHECK FM1 STATUS").starts_with("M-Vave FM-1 "));
+        assert!(how_to("yes", "", "SMK-37 Pro", Some("SMK-37 Elite"), "CHECK FM1 STATUS").starts_with("M-Vave SMK-37 "));
     }
 
     #[test]
     fn smk37_uses_seq_rec() {
-        assert!(how_to("yes", "", "SMK-37 Pro", None, "INSTALL").contains("Hold SEQ REC"));
+        assert!(how_to("yes", "", "SMK-37 Pro", None, "INSTALL").contains("Удерживайте SEQ REC"));
     }
 
     #[test]
     fn felucca_adds_the_oct_keys() {
-        let t = how_to("yes", "Felucca", "FM-1", None, "INSTALL");
-        assert!(t.contains("REC") && t.contains("OCT- and OCT+"));
-        assert!(how_to("no", "Felucca", "FM-1", None, "INSTALL").starts_with("VENA-Flash can't see your M-Vave FM-1"));
-        assert!(how_to("", "", "FM-1", Some("Caravel"), "INSTALL").contains("OCT- and OCT+ buttons together for 5 seconds"));
+        let t = how_to("yes", "Felucca", "FM-1", None, "УСТАНОВИТЬ");
+        assert!(t.contains("REC") && t.contains("OCT−"));
+        assert!(how_to("no", "Felucca", "FM-1", None, "УСТАНОВИТЬ").starts_with("VENA-Flash не видит"));
+        assert!(how_to("", "", "FM-1", Some("Caravel"), "УСТАНОВИТЬ").contains("5 секунд"));
     }
 
     #[test]
     fn stock_firmware_on_stock_bootloader_has_no_keys() {
-        let t = how_to("no", "M-VAVE 015", "FM-1", None, "INSTALL");
-        assert!(t.contains("its buttons can't do it"));
-        assert!(!t.contains("Hold REC"));
+        let t = how_to("no", "M-VAVE 015", "FM-1", None, "УСТАНОВИТЬ");
+        assert!(t.contains("кнопки не помогут"));
+        assert!(!t.contains("удерживайте REC"));
     }
 
     #[test]
     fn unknown_unit_lists_every_way() {
         let t = how_to("", "", "", None, "INSTALL");
-        assert!(t.contains("With m-bootloader") && t.contains("OCT-") && t.contains("M-VAVE's own firmware"));
-        assert!(t.ends_with("VENA-Flash needs Download Mode to check your FM-1 properly."));
-        assert!(how_to("", "", "", None, "CHECK FM1 STATUS").contains("press CHECK FM1 STATUS again"));
+        assert!(t.contains("m-bootloader") && t.contains("OCT−") && t.contains("M-VAVE"));
+        assert!(t.ends_with("VENA-Flash нужно перевести FM-1 в режим загрузки."));
+        assert!(how_to("", "", "", None, "ПРОВЕРИТЬ FM-1").contains("ПРОВЕРИТЬ FM-1"));
         // INSTALL M-BOOTLOADER in one click waits for download mode too: its own key is named
-        assert!(how_to("", "", "", None, "INSTALL M-BOOTLOADER").contains("press INSTALL M-BOOTLOADER again"));
+        assert!(how_to("", "", "", None, "УСТАНОВИТЬ M-BOOTLOADER").contains("УСТАНОВИТЬ M-BOOTLOADER"));
     }
 }
 

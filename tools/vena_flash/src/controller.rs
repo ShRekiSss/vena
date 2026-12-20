@@ -396,7 +396,7 @@ impl Controller {
         c.log(format!("VENA-Flash {} started · m-bootloader {open_version} bundled", env!("CARGO_PKG_VERSION")));
         // the VENA package shipped beside the exe: chosen from the start, so a double click is enough
         if let Some(p) = bundled_vena_fw() {
-            c.log(format!("VENA firmware found: {}", p.file_name().unwrap_or_default().to_string_lossy()));
+            c.log(format!("Прошивка VENA найдена: {}", p.file_name().unwrap_or_default().to_string_lossy()));
             c.with(|s| {
                 s.files.insert(file_key(FileKind::Firmware), p);
             });
@@ -448,8 +448,8 @@ impl Controller {
         std::thread::spawn(move || {
             if let Err(e) = f(&c) {
                 let (kind, text) = match &e {
-                    Error::Refused(t) => (AlertKind::Refused, format!("Refused: {t}")),
-                    Error::Usb(u) => (AlertKind::Error, format!("USB error during {name}: {u}")),
+                    Error::Refused(t) => (AlertKind::Refused, format!("ОТКАЗ: {t}")),
+                    Error::Usb(u) => (AlertKind::Error, format!("Ошибка USB во время «{name}»: {u}")),
                     Error::Io(t) => (AlertKind::Error, t.clone()),
                 };
                 c.log(text.clone());
@@ -485,7 +485,7 @@ impl Controller {
     fn scan_loop(&self) {
         // FIRMWAVE_PREVIEW=1: the window only, for screenshots of the design; no unit is looked for or touched
         if let Some(v) = std::env::var_os("FIRMWAVE_PREVIEW") {
-            self.log("Preview: not looking for units (FIRMWAVE_PREVIEW)".into());
+            self.log("Предпросмотр: устройство не ищется (FIRMWAVE_PREVIEW)".into());
             // FIRMWAVE_PREVIEW=fm1: a made-up stock FM-1 to draw the checked unit's screens (Figma Option A);
             // nothing is read or written, the USB is never touched
             if v == "fm1" {
@@ -503,7 +503,7 @@ impl Controller {
                     }).collect();
                 });
                 self.log("Read 1 MiB · the chip's CRC-32 matches".into());
-                self.log("FM-1 · FM-1 016 (stock) · stock bootloader".into());
+                self.log("FM-1 · FM-1 016 (штатная) · штатный загрузчик".into());
             }
             return;
         }
@@ -533,7 +533,7 @@ impl Controller {
                 };
                 match &connected {
                     Some(p) if !devs.iter().any(|d| &d.0 == p) => {
-                        self.log("The unit is gone (unplugged or switched off)".into());
+                        self.log("Устройство отключено (выдернут кабель или выключено)".into());
                         self.drop_unit();
                     }
                     None if devs.len() == 1 && declined.as_ref() != Some(&devs[0].0) => self.connect(devs[0].0.clone()),
@@ -571,7 +571,7 @@ impl Controller {
         if self.sg_missing.swap(missing, Ordering::SeqCst) == missing {
             return;
         }
-        let text = format!("Refused: {}", crate::scsi::SG_DRIVER);
+        let text = format!("ОТКАЗ: {}", crate::scsi::SG_DRIVER);
         if missing {
             self.log(text.clone());
             self.with(|s| s.alert = Some((AlertKind::Refused, text)));
@@ -601,7 +601,7 @@ impl Controller {
         let path = match sent {
             Some((path, Ok(_))) => path,
             Some((_, Err(e))) => {
-                self.log(format!("Could not restart the unit ({e}): switch it off and on"));
+                self.log(format!("Не удалось перезапустить ({e}): выключите и включите"));
                 self.with(|s| { s.watching_restart = false; s.midi_ports = None; });
                 return;
             }
@@ -610,7 +610,7 @@ impl Controller {
                 return;
             }
         };
-        self.log("Restarting the unit: it leaves download mode and starts what was written".into());
+        self.log("Перезапуск: устройство выходит из режима загрузки и запускает записанное".into());
         self.drop_unit();
         let say = |kind: AlertKind, text: String| self.with(|s| s.alert = Some((kind, text)));
         say(AlertKind::Done, format!("{written} Restarting the FM-1…"));
@@ -620,7 +620,7 @@ impl Controller {
         });
         if !gone {
             self.with(|s| { s.watching_restart = false; s.midi_ports = None; });
-            self.log("The unit did not leave download mode".into());
+            self.log("Устройство не вышло из режима загрузки".into());
             say(AlertKind::Done, format!("{written} The unit did not restart: switch it off and on to start it."));
             return;
         }
@@ -641,19 +641,19 @@ impl Controller {
                 return;
             }
             Some(Err(())) => {
-                self.log("The unit came back in download mode: what was written did not start".into());
+                self.log("Устройство снова в режиме загрузки: записанное не запустилось".into());
                 say(AlertKind::Error, format!("{written} But the unit came back in download mode: what was written \
                     did not start. Its backup is saved: restore it, or install another firmware."));
                 return;
             }
             None => {}
         }
-        self.log("Restarted; not on USB MIDI within 60 s".into());
+        self.log("Перезапущено, но за 60 с не появилось на USB MIDI".into());
         // written and verified, restarted, only not seen: what was written comes first (Figma: scenario 12)
         let what = match self.shared.lock().unwrap().mode {
-            Mode::Restore => "The backup was restored",
+            Mode::Restore => "Бэкап восстановлен",
             Mode::Bootloader => "m-bootloader was installed",
-            _ => "The firmware was installed",
+            _ => "Прошивка установлена",
         };
         say(AlertKind::Done, format!("{what} and verified ({total} sectors), and the FM-1 restarted. VENA-Flash couldn't \
             confirm it's running: the FM-1 didn't show up on USB within 60 seconds. Look at the FM-1 display: if the new \
@@ -716,7 +716,7 @@ impl Controller {
                     *f = if f.0 == path { (path.clone(), f.1 + 1) } else { (path.clone(), 1) };
                     if f.1 >= CONNECT_TRIES && c.declined.lock().unwrap().as_ref() != Some(&path) {
                         *c.declined.lock().unwrap() = Some(path.clone());
-                        c.log(format!("Connecting failed {CONNECT_TRIES} times: not trying again until the unit is reconnected"));
+                        c.log(format!("Не удалось подключиться ({CONNECT_TRIES} попыток): ждём переподключения"));
                     }
                 }
             }
@@ -733,7 +733,7 @@ impl Controller {
             s.pct = 0.0;
             s.marks.clear();
         });
-        c.log(format!("Unit found in download mode: {path}"));
+        c.log(format!("Устройство найдено в режиме загрузки: {path}"));
         let mut log = |m: String| c.log(m);
         let dev = Device::open(&path).inspect_err(|e| {
             // Windows: any failure may have come after the system's dialog
@@ -744,7 +744,7 @@ impl Controller {
         })?;
         // an earlier failure to connect (rights refused, say) is over now
         c.with(|s| {
-            if s.alert.as_ref().is_some_and(|(_, t)| t.starts_with("USB error during connecting")) {
+            if s.alert.as_ref().is_some_and(|(_, t)| t.starts_with("Ошибка USB при подключении")) {
                 s.alert = None;
             }
         });
@@ -778,7 +778,7 @@ impl Controller {
             c.log(format!("{n} USB transfers had to be sent again (last: {last}): check the cable and port"));
         }
         if !view.certain {
-            c.log("The model is not certain: check it under DEVICE INFO before writing".into());
+            c.log("Модель не определена: проверьте ИНФОРМАЦИЮ перед записью".into());
         }
         let map = sector_map(&unit.flash, unit.dev.chip_key(), unit.board());
         remember_unit(&unit, &view);
@@ -825,15 +825,15 @@ impl Controller {
                 let dir = self.shared.lock().unwrap().backup_dir.display().to_string();
                 self.with(|s| {
                     s.marks.clear();
-                    s.plan = Some(PlanView { kind: PlanKind::Backup, title: "Save a full backup".into(), count: 0,
+                    s.plan = Some(PlanView { kind: PlanKind::Backup, title: "Сохранить полный бэкап".into(), count: 0,
                         ranges: "0x00000-0xFFFFF".into(), short: String::new(),
-                        notes: vec![format!("Reads all 256 sectors (1 MiB) into {dir}; writes nothing to the unit.")],
+                        notes: vec![format!("Читает все 256 секторов (1 МиБ) в {dir}; в устройство ничего не пишет.")],
                         warnings: vec![], ready: true });
                 });
                 return;
             }
             Mode::Restore => match read("restore") {
-                None => return need(self, "Choose a backup file"),
+                None => return need(self, "Выберите файл бэкапа"),
                 Some(d) => {
                     let id = files.get("restore").and_then(|p| crate::ops::backup_unit_id(p));
                     d.and_then(|d| {
@@ -843,17 +843,17 @@ impl Controller {
                 }
             },
             Mode::Firmware => match read("firmware") {
-                None => return need(self, "Choose a firmware package (.fwsc)"),
+                None => return need(self, "Выберите пакет прошивки (.fwsc)"),
                 Some(d) => d.and_then(|d| unit.plan_firmware(&d)),
             },
             Mode::Bootloader => match src {
                 BootSource::Open => unit.plan_bootloader(None, None),
                 BootSource::Stock => match read("stock") {
-                    None => return need(self, "Choose an official package (.fwsc) for its stock bootloader"),
+                    None => return need(self, "Выберите официальный пакет (.fwsc) для штатного загрузчика"),
                     Some(d) => d.and_then(|d| unit.plan_bootloader(None, Some(&d))),
                 },
                 BootSource::File => match read("bootfile") {
-                    None => return need(self, "Choose a bootloader file (uboot.boot)"),
+                    None => return need(self, "Выберите файл загрузчика (uboot.boot)"),
                     Some(d) => d.and_then(|d| unit.plan_bootloader(Some(&d), None)),
                 },
             },
@@ -884,7 +884,7 @@ impl Controller {
             Err(e) => {
                 *self.plan.lock().unwrap() = None;
                 let text = e.to_string();
-                self.log(format!("Refused: {text}"));
+                self.log(format!("ОТКАЗ: {text}"));
                 self.with(|s| {
                     s.marks.clear();
                     s.plan = Some(PlanView { kind: PlanKind::Refused, title: text.clone(), count: 0, ranges: String::new(),
@@ -1002,7 +1002,7 @@ impl Controller {
                     s.map = map;
                 });
             }
-            self.log(format!("Model set to {}", b.name));
+            self.log(format!("Модель установлена: {}", b.name));
             self.replan();
         }
     }
@@ -1023,16 +1023,16 @@ impl Controller {
         std::thread::spawn(move || {
             let d = rfd::FileDialog::new();
             let d = match kind {
-                FileKind::Restore => d.set_title("Choose a backup").add_filter("Flash backups", &["bin"]).set_directory(&dir),
+                FileKind::Restore => d.set_title("Выберите бэкап").add_filter("Flash backups", &["bin"]).set_directory(&dir),
                 FileKind::Firmware => {
-                    let mut d = d.set_title("Choose a firmware package").add_filter("Firmware packages", &["fwsc"]);
+                    let mut d = d.set_title("Выберите пакет прошивки").add_filter("Firmware packages", &["fwsc"]);
                     if let Some(dir) = bundled_vena_fw().and_then(|p| p.parent().map(std::path::Path::to_path_buf)) {
                         d = d.set_directory(dir);
                     }
                     d
                 }
                 FileKind::Stock => d.set_title("Choose an official package (its stock bootloader is used)").add_filter("Firmware packages", &["fwsc"]),
-                FileKind::BootFile => d.set_title("Choose a bootloader file").add_filter("Bootloaders", &["boot"]),
+                FileKind::BootFile => d.set_title("Выберите файл загрузчика").add_filter("Bootloaders", &["boot"]),
             };
             let picked = d.add_filter("All files", &["*"]).pick_file();
             #[cfg(target_os = "linux")]
@@ -1087,8 +1087,8 @@ impl Controller {
             use crate::library::{Http, Library, Synced, default_dir};
             let lib = Library::new(default_dir());
             let mut note = match lib.sync(&Http::new(), chrono::Utc::now()) {
-                Ok(Synced::Fetched) => "List fetched now".to_string(),
-                Ok(Synced::Recent(at)) => format!("List fetched {at}"),
+                Ok(Synced::Fetched) => "Список получен сейчас".to_string(),
+                Ok(Synced::Recent(at)) => format!("Список получен {at}"),
                 Err(e) => format!("Offline, the list on disk: {e}"),
             };
             let mut items: Vec<LibItem> = lib.imported().into_iter().map(|(id, version, name)| LibItem {
@@ -1139,21 +1139,21 @@ impl Controller {
             use crate::library::{Http, Library, default_dir};
             let lib = Library::new(default_dir());
             let result = lib.catalog().and_then(|cat| {
-                let cat = cat.ok_or("no firmware list on this computer: RELOAD")?;
+                let cat = cat.ok_or("на этом компьютере нет списка прошивок: ОБНОВИТЬ")?;
                 let e = cat.find(&id).ok_or_else(|| format!("{id} is no longer in the firmware list"))?.clone();
-                c.log(format!("Library: downloading {} {}", e.name, e.version));
+                c.log(format!("Библиотека: скачивание {} {}", e.name, e.version));
                 lib.get(&e, &Http::new()).map(|(path, identity)| (e, path, identity))
             });
             match &result {
-                Ok((e, path, identity)) => c.log(format!("Library: {} {} saved ({identity}, SHA-256 matches the list): {}",
+                Ok((e, path, identity)) => c.log(format!("Библиотека: сохранено {} {} ({identity}, SHA-256 совпадает): {}",
                                                        e.name, e.version, path.display())),
-                Err(err) => c.log(format!("Refused: {err}")),
+                Err(err) => c.log(format!("ОТКАЗ: {err}")),
             }
             c.with(|s| {
                 s.library_getting.retain(|x| x != &id);
                 match result {
                     Ok(_) => if let Some(i) = s.library.iter_mut().find(|i| i.id == id) { i.saved = true; i.older.clear(); },
-                    Err(err) => s.alert = Some((AlertKind::Refused, format!("Refused: {err}"))),
+                    Err(err) => s.alert = Some((AlertKind::Refused, format!("ОТКАЗ: {err}"))),
                 }
             });
         });
@@ -1164,7 +1164,7 @@ impl Controller {
         use crate::library::{Library, default_dir};
         match Library::new(default_dir()).set_favorite(&id, on) {
             Ok(()) => self.with(|s| if let Some(i) = s.library.iter_mut().find(|i| i.id == id) { i.favorite = on; }),
-            Err(e) => self.log(format!("Refused: {e}")),
+            Err(e) => self.log(format!("ОТКАЗ: {e}")),
         }
     }
 
@@ -1174,7 +1174,7 @@ impl Controller {
         use crate::library::{Library, default_dir};
         match Library::new(default_dir()).delete(&id) {
             Ok(gone) => {
-                self.log(format!("Library: deleted {} file(s) of {id}", gone.len()));
+                self.log(format!("Библиотека: удалено файлов {} ({id})", gone.len()));
                 self.with(|s| {
                     if s.files.get("firmware").is_some_and(|f| gone.contains(f)) {
                         s.files.remove("firmware");
@@ -1191,8 +1191,8 @@ impl Controller {
                 self.replan();
             }
             Err(e) => {
-                self.log(format!("Refused: {e}"));
-                self.with(|s| s.alert = Some((AlertKind::Refused, format!("Refused: {e}"))));
+                self.log(format!("ОТКАЗ: {e}"));
+                self.with(|s| s.alert = Some((AlertKind::Refused, format!("ОТКАЗ: {e}"))));
             }
         }
     }
@@ -1275,7 +1275,7 @@ impl Controller {
 
     pub fn cancel_install_wait(&self) {
         if self.with(|s| { s.how_to = None; std::mem::take(&mut s.boot_after) | s.install_after.take().is_some() }) {
-            self.log("Install cancelled".into());
+            self.log("Установка отменена".into());
         }
     }
 
@@ -1295,13 +1295,13 @@ impl Controller {
         }
         let units = crate::midi::find_units();
         if units.len() > 1 {
-            return Err(Error::Refused("more than one unit on USB MIDI: connect only one".into()));
+            return Err(Error::Refused("Несколько устройств на USB MIDI: подключите одно".into()));
         }
         let running = units.first().map(|u| u.name.clone());
         if let Some(u) = units.first() {
             match u.soft_key() {
                 Ok(()) => {
-                    self.log(format!("Sent the {} the download-mode message over USB MIDI; waiting for it", u.name));
+                    self.log(format!("Отправлена команда режима загрузки «{}» по USB MIDI; ожидание", u.name));
                     self.with(|s| s.midi = None);
                     for _ in 0..40 {
                         std::thread::sleep(Duration::from_millis(500));
@@ -1316,10 +1316,10 @@ impl Controller {
                     self.log(format!("The {} did not come back in download mode within 20 s: its firmware may not \
                                       know the message", u.name));
                 }
-                Err(e) => self.log(format!("Could not send the {} the download-mode message: {e}", u.name)),
+                Err(e) => self.log(format!("Не удалось отправить команду режима загрузки «{}»: {e}", u.name)),
             }
         } else {
-            self.log("No unit in download mode or running on USB MIDI".into());
+            self.log("Нет устройства в режиме загрузки или на USB MIDI".into());
         }
         let (rescue, firmware, model) = last_unit();
         self.with(|s| s.how_to = Some(how_to(&rescue, &firmware, &model, running.as_deref(), button)));
@@ -1344,7 +1344,7 @@ impl Controller {
                 }
             }
             // m-bootloader first, on a unit with the stock one: REVIEW & FLASH opens the two steps
-            c.log(format!("Library: {} {} chosen ({})", inst.name, inst.version, inst.credit));
+            c.log(format!("Библиотека: выбрано {} {} ({})", inst.name, inst.version, inst.credit));
             c.with(|s| s.library_choice = Some(format!("{} {}", inst.name, inst.version)));
             c.choose(|s| {
                 s.files.insert("firmware", inst.path.clone());
@@ -1371,7 +1371,7 @@ impl Controller {
                 let u = g.as_mut().ok_or_else(|| Error::Refused("no unit connected".into()))?;
                 u.save_backup(None)?
             };
-            c.log(format!("Backup saved: {}", path.display()));
+            c.log(format!("Бэкап сохранён: {}", path.display()));
             c.refresh_backups();
             c.with(|s| {
                 s.phase = Phase::Done;
@@ -1468,7 +1468,7 @@ impl Controller {
             }
             c.log_retries();
             if result.is_err() && !have_backup {
-                c.log("Nothing was written: the backup that comes first could not be saved.".into());
+                c.log("Ничего не записано: не удалось сохранить обязательный бэкап.".into());
             } else if result.is_err() {
                 c.log("Nothing is lost: the backup is saved. Choose the same operation again to finish it; only what is \
                        still missing is written.".into());
@@ -1490,7 +1490,7 @@ impl Controller {
             *c.plan.lock().unwrap() = None;
             // step 1 of 2 written (m-bootloader): the firmware, still chosen, is step 2
             if c.choose(|s| s.end_step_one(total)) {
-                c.log("Step 1 of 2 done: m-bootloader written and verified. Step 2: the firmware".into());
+                c.log("Шаг 1 из 2 Done: m-bootloader записан и проверен. Шаг 2 — прошивка".into());
                 c.replan_now();
             } else {
                 c.remember_install(&plan);
@@ -1500,9 +1500,9 @@ impl Controller {
             Ok(())
         });
         if picking {
-            self.log("A file is still being chosen: close its window first, nothing written".into());
+            self.log("Файл ещё выбирается: сначала закройте окно, ничего не записано".into());
         } else if stale {
-            self.log("The choices changed after this plan was made: planning again, nothing written".into());
+            self.log("Выбор изменился после обзора: план пересчитан, ничего не записано".into());
             self.replan();
         }
     }
@@ -1537,8 +1537,8 @@ impl Controller {
             crate::library::firmware_sectors(&plan.target, u.dev.chip_key(), u.board())
         };
         match crate::library::remember_installed(&dir, &plan.target, &sectors, &name) {
-            Ok(()) => self.log(format!("Remembered: this code is {name}")),
-            Err(e) => self.log(format!("Could not remember the firmware's name: {e}")),
+            Ok(()) => self.log(format!("Запомнено: это {name}")),
+            Err(e) => self.log(format!("Не удалось запомнить имя прошивки: {e}")),
         }
     }
 
@@ -1741,25 +1741,22 @@ pub(crate) fn how_to(rescue: &str, firmware: &str, model: &str, running: Option<
     let oct = ["felucca", "caravel", "sloop", "snoop"].iter().any(|n| fw.contains(n));
     let why = match running {
         // the unit by its model, not by the name its firmware gives the MIDI port ("Caravel"): that is metadata
-        Some(n) => format!("The {} did not switch automatically to Download Mode. Switch it manually following these steps:",
+        Some(n) => format!("{} не перешёл в режим загрузки автоматически. Переведите его вручную:",
                            unit_name(model, n)),
-        None => format!("VENA-Flash can't see your M-Vave {u} running. Check it is connected and switched on, or switch it \
-                         manually following these steps:"),
+        None => format!("VENA-Flash не видит включённый M-Vave {u}. Проверьте подключение и питание или переведите его вручную:"),
     };
     let keys = match rescue {
-        "yes" => format!("1 · Switch it off.\n2 · Hold {rec} and switch {u} on.\n3 · When VENA-Flash finds your {u}, release the \
-                          {rec} button.{}",
-                         if oct { format!("\nOr, if your {u} is running, hold OCT- and OCT+ buttons together for 5 seconds.") } else { String::new() }),
-        _ if oct => format!("If your {u} is running, hold OCT- and OCT+ buttons together for 5 seconds."),
-        "no" => format!("It has M-VAVE's original bootloader: its buttons can't do it, only the message from VENA-Flash. Switch \
-                         it on, connect it with a data cable (some cables only charge) and press {} again.",
+        "yes" => format!("1 · Выключите.\n2 · Удерживайте {rec} и включите {u}.\n3 · Когда VENA-Flash найдёт {u}, отпустите {rec}.{}",
+                         if oct { format!("\nИли, если {u} включён, удерживайте OCT− и OCT+ вместе 5 секунд.") } else { String::new() }),
+        _ if oct => format!("Если ваш {u} включён, удерживайте OCT− и OCT+ вместе 5 секунд."),
+        "no" => format!("Штатный загрузчик M-VAVE: кнопки не помогут, только команда VENA-Flash. Включите, подключите кабелем с данными (некоторые только заряжают) и нажмите {} снова.",
                         button),
-        _ => format!("· With m-bootloader: hold {rec} while switching {u} on.\n\
-                      · With Felucca, SLOOP or Snoop37 running: hold OCT- and OCT+ buttons together for 5 seconds.\n\
-                      · With M-VAVE's own firmware: switch it on, connect it and press {} again: VENA-Flash switches it.",
+        _ => format!("· С m-bootloader: удерживайте {rec} при включении {u}.\n\
+                      · С Felucca, SLOOP или Snoop37: удерживайте OCT− и OCT+ вместе 5 секунд.\n\
+                      · Со штатной прошивкой M-VAVE: включите, подключите и нажмите {} снова — VENA-Flash переведёт его сам.",
                      button),
     };
-    format!("{why}\n{keys}\nVENA-Flash needs Download Mode to check your {u} properly.")
+    format!("{why}\n{keys}\nVENA-Flash нужно перевести {u} в режим загрузки.")
 }
 
 /// The operation log kept on disk too, in VENA-Flash's own folder (see

@@ -259,7 +259,7 @@ static void screen_init(void)
 /* VENA's boot screen, in the panel's own colours (the core is 1 bit): an ANAL AUDIO masthead,
  * the bone skull, the wordmark with a blood shadow, the FREE FW line and the Winamp rail. Drawn in
  * 18-row strips with the platform's own canvas, so no extra RAM is needed. */
-static uint32_t vb_y0, vb_h;
+static uint32_t vb_y0, vb_h, vb_f;
 static void vb_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
 {
     int32_t y0 = y > (int32_t)vb_y0 ? y : (int32_t)vb_y0;
@@ -270,50 +270,127 @@ static void vb_text(int32_t x, int32_t y, const felucca_font_t *f, const char *s
 {
     cv_text(x, (int32_t)(y - vb_y0), f, s, c);
 }
-static void vena_boot(void)
+/* VENA's grunge boot plate: blood is INVERT, bone is WHITE, acid is BLINK-INVERT. */
+static void vena_skull(uint32_t f)
 {
-    uint32_t y0;
+    int32_t hh = f <= 2 ? 0 : (int32_t)((f - 2) * 4 > 24 ? 24 : (f - 2) * 4);
+    int32_t x, y;
+    vb_rect(104, 34, 32, hh, VENA_BONE);
+    if (hh > 8) {
+        vb_rect(109, 41, 8, 8, VENA_BG);
+        vb_rect(123, 41, 7, 8, VENA_BG);
+    }
+    if (hh > 18) {
+        vb_rect(118, 52, 5, 3, VENA_BG);
+        vb_rect(110, 58, 20, 8, VENA_BONE);
+        vb_rect(114, 58, 1, 8, VENA_BG);
+        vb_rect(119, 58, 2, 8, VENA_BG);
+        vb_rect(126, 58, 2, 2, VENA_BG);
+        vb_rect(130, 58, 1, 8, VENA_BG);
+        vb_rect(110, 66, 16, 2, VENA_BONE);
+    }
+    vb_rect(110, 36, 1, 3, VENA_BG);
+    vb_rect(111, 39, 1, 2, VENA_BG);
+    vb_rect(129, 44, 1, 4, VENA_BG);
+    for (y = 34; y < 58; y += 2)
+        for (x = 120; x < 136; x += 2) if ((x + y) & 4) vb_rect(x, y, 1, 1, VENA_BG);
+}
+static void vena_boot_frame(uint32_t dt)
+{
+    uint32_t f = vb_f, y0, h, r = (f * 1103515245u + 12345u) >> 8;
+    int32_t dx = (f & 3) == 0 ? -1 : (f & 3) == 1 ? 1 : 0;
+    int32_t jit = (int32_t)(f % 3) - 1;
+    char one[2] = {0, 0};
+    const char *mq = "BAZUKI&CHIPSY * 4 PACKS *";
+    int32_t i, off;
     for (y0 = 0; y0 < 240u; y0 += 18u) {
-        uint32_t h = 240u - y0;
-        if (h > 18u) h = 18u;
+        h = 240u - y0; if (h > 18u) h = 18u;
         vb_y0 = y0; vb_h = h;
         cv_begin(240u, h, VENA_BG);
-        /* the blood perimeter and the masthead */
-        vb_rect(0, 0, 4, 240, VENA_BLOOD); vb_rect(236, 0, 4, 240, VENA_BLOOD);
-        vb_rect(0, 0, 240, 4, VENA_BLOOD); vb_rect(0, 236, 240, 4, VENA_BLOOD);
+        if (f < 2u) { cv_blit(0, y0); continue; }
+        vb_rect(0, 0, 1, 240, VENA_BLOOD); vb_rect(239, 0, 1, 240, VENA_BLOOD);
+        vb_rect(0, 0, 240, 1, VENA_BLOOD); vb_rect(0, 239, 240, 1, VENA_BLOOD);
+        vb_rect(1, 1, 238, 1, VENA_BG); vb_rect(1, 238, 238, 1, VENA_BG);
+        vb_rect(1, 1, 1, 238, VENA_BG); vb_rect(238, 1, 1, 238, VENA_BG);
+        vb_rect(4, 4, 3, 3, VENA_BONE); vb_rect(229, 4, 3, 3, VENA_BONE);
+        vb_rect(118, 2, 3, 3, VENA_BONE);
+        vb_rect(4, 229, 3, 3, VENA_BONE); vb_rect(229, 229, 3, 3, VENA_BONE);
         vb_rect(4, 4, 232, 20, VENA_BLOOD);
-        vb_text((240 - text_w(&FONT_S, "ANAL AUDIO x FM-1")) / 2, 6, &FONT_S, "ANAL AUDIO x FM-1", VENA_BG);
-        /* the 1-bit skull: cranium, sockets, nose, jaw and teeth, in bone */
-        vb_rect(104, 34, 32, 24, VENA_BONE);
-        vb_rect(109, 41, 8, 8, VENA_BG); vb_rect(123, 41, 8, 8, VENA_BG);
-        vb_rect(110, 58, 20, 8, VENA_BONE);
-        /* the wordmark, blood shadow under bone */
-        vb_text(87, 73, &FONT_L, "VENA", VENA_BLOOD);
-        vb_text(88, 72, &FONT_L, "VENA", VENA_BONE);
-        vb_text(108, 106, &FONT_S, "2.0", VENA_BLOOD);
-        {   /* FREE FW * poka chto: bone words, one acid event */
-            const char *a = "FREE FW", *b = "poka";
-            int32_t wa = text_w(&FONT_S, a), ws = text_w(&FONT_S, "*"), wb = text_w(&FONT_S, b);
-            int32_t sp = text_w(&FONT_S, " "), sx = (240 - (wa + 2 * sp + ws + wb)) / 2;
-            vb_text(sx, 126, &FONT_S, a, VENA_BONE);
-            vb_text(sx + wa + sp, 126, &FONT_S, "*", VENA_ACID);
-            vb_text(sx + wa + 2 * sp + ws, 126, &FONT_S, b, VENA_BONE);
+        vb_text(52, 6, &FONT_S, "ANAL AUDIO x FM-1", VENA_BG);
+        vb_rect(228, 10, 2, 2, VENA_ACID);
+        if (f == 2u) {
+            vb_rect(0, 30u + r % 170u, 240, 3, VENA_BLOOD);
+            vb_rect(0, 34u + r % 170u, 240, 2, VENA_ACID);
         }
-        /* the lower rail: the honest line and the Winamp position bar */
-        vb_text((240 - text_w(&FONT_S, "44.1kHz 24bit STEREO")) / 2, 148, &FONT_S, "44.1kHz 24bit STEREO", VENA_GRAY);
-        vb_text((240 - text_w(&FONT_S, "6 MACH / 64 STEPS")) / 2, 164,
-                &FONT_S, "6 MACH / 64 STEPS", VENA_DIM);
+        vena_skull(f);
+        {
+            uint32_t n = f >= 5u ? 4u : f == 4u ? 2u : 0u, k;
+            for (k = 0; k < n; k++) {
+                one[0] = "VENA"[k];
+                vb_text(88 + (int32_t)k * 16 + dx + 1, 73, &FONT_L, one, VENA_BLOOD);
+                vb_text(88 + (int32_t)k * 16 + dx, 72, &FONT_L, one, VENA_BONE);
+            }
+            if (f == 4u) vb_text(88 + dx - 1, 71, &FONT_L, "VE", VENA_ACID);
+            if (f == 5u || f == 6u) {
+                vb_rect(88 + dx, 84, 16, 1, VENA_BG);
+                vb_rect(136 + dx, 88, 16, 1, VENA_BG);
+            }
+        }
+        vb_text(108, 106, &FONT_S, "1.0", VENA_BLOOD);
+        {
+            int32_t sx = 54, sw;
+            vb_text(sx, 126, &FONT_S, "FREE FW", VENA_BONE);
+            sw = (int32_t)text_w(&FONT_S, "FREE FW");
+            vb_text(sx + sw + 8, 126, &FONT_S, "*", (dt / 400u) & 1u ? VENA_ACID : VENA_DIM);
+            vb_text(sx + sw + 24, 126, &FONT_S, "poka chto", VENA_BONE);
+        }
+        {
+            int32_t sy;
+            for (sy = 152; sy < 232; sy += 3) vb_rect(4, sy, 232, 1, VENA_DIM);
+        }
+        vb_text((240 - (int32_t)text_w(&FONT_S, "44.1kHz 24bit STEREO")) / 2 + jit, 148,
+                &FONT_S, "44.1kHz 24bit STEREO", VENA_GRAY);
+        vb_text((240 - (int32_t)text_w(&FONT_S, "2-OP FM / 32 PRESETS / 16 STEPS")) / 2, 164,
+                &FONT_S, "2-OP FM / 32 PRESETS / 16 STEPS", VENA_DIM);
         vb_rect(50, 186, 140, 10, VENA_DIM);
         vb_rect(52, 188, 96, 6, VENA_BLOOD);
-        vb_text((240 - text_w(&FONT_S, "DO NOT INSERT INTRAVENOUSLY")) / 2, 210,
+        vb_rect(50 + (int32_t)(r % 60u), 186, 2, 10, VENA_BG);
+        vb_rect(66 + (int32_t)(r % 40u), 186, 1, 10, VENA_BG);
+        /* the marquee stays inside its own 16..224 frame, 45 ms per pixel */
+        off = (int32_t)(dt / 45u) % ((int32_t)text_w(&FONT_S, mq) + 16);
+        for (i = 0; mq[i]; i++) {
+            int32_t mx = 16 + i * 8 - off;
+            if (mx >= 16 && mx + 8 <= 224) { one[0] = mq[i]; vb_text(mx, 178, &FONT_S, one, VENA_BONE); }
+        }
+        vb_rect(16, 176, 208, 1, VENA_DIM); vb_rect(16, 196, 208, 1, VENA_DIM);
+        vb_text((240 - (int32_t)text_w(&FONT_S, "DO NOT INSERT INTRAVENOUSLY")) / 2, 210,
                 &FONT_S, "DO NOT INSERT INTRAVENOUSLY", VENA_BLOOD);
+        if (f > 4u) {
+            for (i = 0; i < 4; i++) {
+                uint32_t q = (r + (uint32_t)i * 7919u) >> 4;
+                vb_rect((int32_t)(8u + q % 220u), (int32_t)(170u + (q >> 8) % 8u), 1, 1, VENA_BONE);
+            }
+            for (i = 0; i < 8; i++) vb_rect(20 + i, 200 + i, 1, 1, VENA_DIM);
+        }
         cv_blit(0, y0);
     }
-    lcd_sync();
-    {   /* hold the plate for 1.6 s, feeding the watchdog and the panel while we wait */
-        uint32_t t0 = fm1_ms;
-        while (fm1_ms - t0 < 1600u) { fm1_wdt_feed(); platform_poll(); }
+}
+
+static void vena_boot(void)
+{
+    uint32_t t0 = fm1_ms, next = 0;
+    for (;;) {
+        uint32_t dt = fm1_ms - t0;
+        if (dt >= 1600u) break;
+        if (dt >= next) {
+            vb_f = dt / 80u;                  /* 12.5 fps */
+            vena_boot_frame(dt);
+            next += 80u;
+        }
+        fm1_wdt_feed();
+        platform_poll();
     }
+    lcd_sync();
 }
 
 static void screen_send(void)                   /* one strip, if the last has gone out */

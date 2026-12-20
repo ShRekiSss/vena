@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-only */
+﻿/* SPDX-License-Identifier: GPL-3.0-only */
 /* MONO2K's screen and controls. One grid for every page, the focus cut at 104 (104 / 136: the picture is the larger):
  *   0..15    header: the page tag, the track and its machine badge, the pattern and the transport
  *   18..121  the focus: the last knob's value in big type (left, 104), the page's live picture (right, 136)
@@ -544,7 +544,7 @@ static void fmt(const pi_t *pi, int t, int v, char *out, const char **unit)
         static const char *const N[SRV_N + 1] = {"FDN", "ROOM", "STD S", "STD M", "STD L", "HALL", "HALF", "SPACE",
                                                  "ECHO", "DELAY"};
         s_cpy(out, N[c]);
-        *unit = c ? T_SRV_NAME[c - 1] : "MONO2K'S OWN";
+        *unit = c ? T_SRV_NAME[c - 1] : "VENA'S OWN";
         break;
     }
 #endif
@@ -4747,6 +4747,7 @@ static void param_page(void)
     foot();
 }
 
+#if M2K_SPLASH_MS > 0
 /* ---- the splash (2.1 s, then the wipe into HOME, 0.4 s; a key, a button or a knob skips to the wipe). One surface of
  * MONO2K's own shapes in dithered 3D on ink, morphing the whole time, its height eased from each shape into the next
  * (no front, no cut): the wordmark's letters extruded over it, GND-SIN's dome, the wavefolds (DSTR's, folded more to
@@ -4972,6 +4973,8 @@ static void splash(int t)
         text_r(&F_S, 236, 222, "6 X 64", TX_PAPER, 0);
     }
 }
+
+#endif /* M2K_SPLASH_MS > 0 */
 
 /* out of the splash into HOME: a dithered front sweeps down and across (the old screen through the Bayer matrix as
  * it passes), the rows at the front slipping a byte; p 0..256 */
@@ -5398,6 +5401,7 @@ const uint8_t *m2k_frame(uint32_t ms)
         else toast("PROJECT FULL", "NOT SAVED");
     }
 
+#if M2K_SPLASH_MS > 0
     uint32_t bt = ms - ui.boot_t0;
     if (bt < ui.splash_end) {
         splash((int)bt);
@@ -5405,6 +5409,9 @@ const uint8_t *m2k_frame(uint32_t ms)
         return present();
     }
     if (!ui.splashed) { ui.splashed = 1; start_trans_any(WIPE_MS, 0); ui.trans_wipe = 1; }   /* out of the splash */
+#else
+    (void)ui.splashed;
+#endif
 
     cls();
     if (ui.page == PG_HOME) { header(); home(); }

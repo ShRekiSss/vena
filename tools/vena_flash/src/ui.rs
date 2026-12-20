@@ -130,25 +130,25 @@ impl App {
 fn prompt(s: &Shared, chosen: bool) -> String {
     let n_done = s.marks.values().filter(|m| matches!(m, Mark::Written | Mark::Verified)).count();
     match (&s.device, s.phase) {
-        (None, Phase::Connecting) => "DO NOT UNPLUG OR SWITCH OFF".into(),
-        (None, _) if s.multiple => "CONNECT ONLY ONE UNIT".into(),
+        (None, Phase::Connecting) => "НЕ ОТКЛЮЧАЙТЕ И НЕ ВЫКЛЮЧАЙТЕ".into(),
+        (None, _) if s.multiple => "ПОДКЛЮЧИТЕ ТОЛЬКО ОДНО УСТРОЙСТВО".into(),
         (None, _) if s.midi.is_some() => format!("{} RUNNING · PRESS CHECK FM1 STATUS",
                                                  crate::controller::unit_name("", s.midi.as_deref().unwrap_or("")).to_uppercase()),
-        (None, _) => "CONNECT IT AND PRESS CHECK FM1 STATUS".into(),
+        (None, _) => "ПОДКЛЮЧИТЕ И НАЖМИТЕ «ПРОВЕРИТЬ FM-1»".into(),
         (Some(_), Phase::Working) if s.mode == Mode::Backup => "SAVING FULL BACKUP · 1 MiB".into(),
         (Some(_), Phase::Working) if s.stage[2] == Stage::Idle => "SAVING A BACKUP FIRST · DO NOT SWITCH OFF".into(),
         (Some(_), Phase::Working) => {
             let total = s.plan.as_ref().map(|p| p.count).unwrap_or(0);
-            let verb = if s.stage[3] == Stage::Active { "VERIFYING" } else { "WRITING" };
+            let verb = if s.stage[3] == Stage::Active { "ПРОВЕРКА" } else { "ЗАПИСЬ" };
             format!("{verb} 0x{:05X} · {n_done} / {total} · DO NOT SWITCH OFF", s.cur.unwrap_or(0))
         }
         (Some(_), Phase::Done) if s.mode == Mode::Backup => format!("BACKUP SAVED · {}", s.backup_saved.clone().unwrap_or_default()),
         (Some(_), Phase::Done) => format!("DONE · {} SECTORS VERIFIED · SWITCH OFF AND ON", s.plan.as_ref().map(|p| p.count).unwrap_or(0)),
         (Some(d), _) if !chosen && s.mode != Mode::Bootloader => {
-            if d.boot_open { "CHECKED · CHOOSE AN OPERATION".into() } else { "INSTALL M-BOOTLOADER FIRST: IT PROTECTS AGAINST BRICKS".into() }
+            if d.boot_open { "CHECKED · CHOOSE AN OPERATION".into() } else { "СНАЧАЛА УСТАНОВИТЕ M-BOOTLOADER — ОН ЗАЩИЩАЕТ ОТ «КИРПИЧА»".into() }
         }
         (Some(_), _) => match &s.plan {
-            None => "CHOOSE AN OPERATION BELOW".into(),
+            None => "ВЫБЕРИТЕ ОПЕРАЦИЮ НИЖЕ".into(),
             Some(p) => match p.kind {
                 PlanKind::Refused => format!("REFUSED · {}", p.title.to_uppercase()),
                 PlanKind::Need => p.title.to_uppercase(),
@@ -261,15 +261,15 @@ impl eframe::App for App {
         p.card(icon, fw::BLOOD, 19.0, 6.0);
         vena_skull(&p, ix, 84.0 - 38.0, 76.0);
         let ww = ww + 13.0 + 76.0;
-        p.text(38.0 + ww + 24.0, 72.0, Align2::LEFT_CENTER, "USB FIRMWARE UTILITY", "cond", 15.0, INK, 1.8);
-        p.text(38.0 + ww + 24.0, 94.0, Align2::LEFT_CENTER, "FOR THE M-VAVE FM-1 · VENA 1.0", "tech", 12.0, DIM, 1.2);
+        p.text(38.0 + ww + 24.0, 72.0, Align2::LEFT_CENTER, "СЛУЖЕБНАЯ ПРОШИВКА FM-1", "cond", 15.0, INK, 1.8);
+        p.text(38.0 + ww + 24.0, 94.0, Align2::LEFT_CENTER, "ДЛЯ M-VAVE FM-1 · VENA 2.0", "tech", 12.0, DIM, 1.2);
         // the header's pills (Figma DS · Tab): DEVICE and LIBRARY are tabs, BACKUPS opens the folder, ABOUT the dialog;
         // the active tab purple with its hard shadow, the version a yellow tag
         let vw = p.measure(&format!("v{}", env!("CARGO_PKG_VERSION")), "lcd", 13.0, 0.0) + 18.0;
         let vr = board.r(1500.0 - vw, 66.0, vw, 28.0);
         p.card(vr, fw::ACCENT_PRIMARY, 6.0, 0.0);
         p.text(vr.center().x / s - board.o.x / s, 80.0, Align2::CENTER_CENTER, &format!("v{}", env!("CARGO_PKG_VERSION")), "lcd", 13.0, fw::BLACK, 0.0);
-        let pills = [(Some(Tab::Device), "DEVICE"), (Some(Tab::Library), "LIBRARY"), (None, "BACKUPS"), (None, "ABOUT")];
+        let pills = [(Some(Tab::Device), "УСТРОЙСТВО"), (Some(Tab::Library), "БИБЛИОТЕКА"), (None, "БЭКАПЫ"), (None, "О ПРОГРАММЕ")];
         let pw = |n: &str| p.measure(n, "cond", 14.0, 1.2) + 36.0;
         let mut tx = 1500.0 - vw - 16.0 - pills.iter().map(|(_, n)| pw(n) + 10.0).sum::<f32>();
         for (tab, name) in pills {
@@ -289,7 +289,7 @@ impl eframe::App for App {
                         }
                     }
                     Some(_) => {}
-                    None if name == "BACKUPS" => self.ctl.open_backups(),
+                    None if name == "БЭКАПЫ" => self.ctl.open_backups(),
                     None => self.dialog = Dialog::About,
                 }
             }
@@ -299,7 +299,7 @@ impl eframe::App for App {
         p.vline(913.0, 142.0, 988.0, LAVLINE);
 
         // ---- LCD ----
-        p.label(38.0, 148.0, "CONNECTED DEVICE", None);
+        p.label(38.0, 148.0, "ПОДКЛЮЧЁННОЕ УСТРОЙСТВО", None);
         let lcd = board.r(38.0, 166.0, 853.0, 196.0);
         p.card(lcd, LCD1, 12.0, 6.0);
         // FirmWave LCD (Figma Option A, W1): text only, the title big, two lines, a rule and what to do
@@ -307,10 +307,10 @@ impl eframe::App for App {
         painter.line_segment([board.p(70.0, 306.0), board.p(860.0, 306.0)], Stroke::new(3.0 * s, LCDINK));
         let (l1, l2, l3) = match dev {
             Some(d) => (d.model.replace(" (probably)", "").to_uppercase(),
-                        if d.certain { "USB CONNECTED · DOWNLOAD MODE".to_string() } else { "MODEL NOT CERTAIN · CHECK BELOW".into() },
-                        "FLASH 1 MiB".to_string()),
-            None if st.phase == Phase::Connecting => ("READING".into(), "FLASH READ · CHECKING".into(), format!("{}%", (st.pct * 100.0) as u32)),
-            None => ("NO UNIT".into(), if st.multiple { "MORE THAN ONE UNIT".into() } else { "WAITING FOR DOWNLOAD MODE".into() }, "USB".into()),
+                        if d.certain { "USB ПОДКЛЮЧЁН · РЕЖИМ ЗАГРУЗКИ".to_string() } else { "MODEL NOT CERTAIN · CHECK BELOW".into() },
+                        "ФЛЕШ 1 МиБ".to_string()),
+            None if st.phase == Phase::Connecting => ("ЧТЕНИЕ".into(), "FLASH READ · CHECKING".into(), format!("{}%", (st.pct * 100.0) as u32)),
+            None => ("УСТРОЙСТВО НЕ НАЙДЕНО".into(), if st.multiple { "НАЙДЕНО НЕСКОЛЬКО УСТРОЙСТВ".into() } else { "ОЖИДАНИЕ РЕЖИМА ЗАГРУЗКИ".into() }, "USB".into()),
         };
         p.text_fit(70.0, 206.0, &l1, "lcd", 44.0, 780.0, LCDINK, 1.0);
         p.text_fit(70.0, 248.0, &l2, "lcd", 20.0, 780.0, LCDINK, 0.6);
@@ -344,7 +344,7 @@ impl eframe::App for App {
         let (cc, ch) = clicked("check", cr);
         key(&p, cr, dev.is_none() && !checking, ch && active, !active);
         draw_icon(&p, Icon::Chip, 60.0, 399.0, 32.0, KEYINK);
-        p.text(110.0, 415.0, Align2::LEFT_CENTER, if checking { "CHECKING…" } else { "CHECK FM1 STATUS" }, "cond", 19.0, KEYINK, 1.2);
+        p.text(110.0, 415.0, Align2::LEFT_CENTER, if checking { "CHECKING…" } else { "ПРОВЕРИТЬ FM-1" }, "cond", 19.0, KEYINK, 1.2);
         led(&p, board.p(38.0 + half - 20.0, 400.0), dev.is_none() && !checking);
         if cc && active {
             self.ctl.check();
@@ -366,7 +366,7 @@ impl eframe::App for App {
             p.text(bx + 72.0, 404.0, Align2::LEFT_CENTER, &format!("M-BOOTLOADER {v}"), "cond", 16.0, KEYINK, 1.0);
             p.text(bx + 72.0, 426.0, Align2::LEFT_CENTER, "INSTALLED ✓", "cond", 16.0, KEYINK, 1.0);
         } else {
-            p.text(bx + 72.0, 415.0, Align2::LEFT_CENTER, "INSTALL M-BOOTLOADER", "cond", 19.0, KEYINK, 1.2);
+            p.text(bx + 72.0, 415.0, Align2::LEFT_CENTER, "УСТАНОВИТЬ M-BOOTLOADER", "cond", 19.0, KEYINK, 1.2);
         }
         led(&p, board.p(bx + half - 20.0, 400.0), !open && !checking);
         if bc && can_boot && dev.is_some() {
@@ -382,19 +382,19 @@ impl eframe::App for App {
             // FirmWave Safety banner (Figma Option A): an orange bar, a black "!" square, the label and the reason
             p.pill(board.r(38.0, 462.0, 853.0, 36.0), fw::STATUS_WARN, 10.0, 2.5, 0.0);
             alert_box(&p, 54.0, 470.0, 20.0);
-            let lw = p.text(88.0, 480.0, Align2::LEFT_CENTER, "SAFETY CHECK", "label", 12.0, INK, 1.6);
-            p.text_fit(88.0 + lw + 16.0, 480.0, "You don't have m-bootloader · It's a safeguard to prevent bricks",
+            let lw = p.text(88.0, 480.0, Align2::LEFT_CENTER, "ПРОВЕРКА БЕЗОПАСНОСТИ", "label", 12.0, INK, 1.6);
+            p.text_fit(88.0 + lw + 16.0, 480.0, "Нет m-bootloader — это защита от «кирпича»",
                        "tech", 15.0, 853.0 - lw - 80.0, INK, 0.0);
         }
 
         if let Some(d) = dev {
         // ---- device info: once checked ----
-        p.label(38.0, 516.0, "DEVICE INFO", None);
+        p.label(38.0, 516.0, "ИНФОРМАЦИЯ", None);
         p.card(board.r(38.0, 532.0, 853.0, 114.0), fw::SURFACE_CARD, 12.0, 5.0);
         let rows: [[(&str, String, Color32); 2]; 3] = [
-            [("MODEL", d.model.to_uppercase(), if d.certain { INK } else { WARN }), ("BOOTLOADER", d.bootloader.clone(), if d.boot_open { INK } else { WARN })],
-            [("FIRMWARE", d.firmware_shown(), INK), ("FLASH CHIP", d.flash_label.clone(), INK)],
-            [("FIRMWARE CHECK", d.app.clone(), if d.app_ok { MINT } else { BAD }), ("CHIP KEY", d.chip_key.clone(), if d.chip_key_ok { INK } else { WARN })],
+            [("МОДЕЛЬ", d.model.to_uppercase(), if d.certain { INK } else { WARN }), ("ЗАГРУЗЧИК", d.bootloader.clone(), if d.boot_open { INK } else { WARN })],
+            [("ПРОШИВКА", d.firmware_shown(), INK), ("МИКРОСХЕМА ФЛЕША", d.flash_label.clone(), INK)],
+            [("ПРОВЕРКА ПРОШИВКИ", d.app.clone(), if d.app_ok { MINT } else { BAD }), ("КЛЮЧ МИКРОСХЕМЫ", d.chip_key.clone(), if d.chip_key_ok { INK } else { WARN })],
         ];
         for (i, row) in rows.iter().enumerate() {
             let y = 551.0 + i as f32 * 37.0;
@@ -407,7 +407,7 @@ impl eframe::App for App {
                 // what needs a look, and the firmware's check, in a pill of their status colour
                 let pill = match (*k, *c) {
                     (_, c) if c == WARN => Some(fw::STATUS_WARN),
-                    ("FIRMWARE CHECK", c) if c == MINT => Some(fw::STATUS_OK),
+                    ("ПРОВЕРКА ПРОШИВКИ", c) if c == MINT => Some(fw::STATUS_OK),
                     (_, c) if c == BAD => Some(fw::CORAL),
                     _ => None,
                 };
@@ -431,14 +431,14 @@ impl eframe::App for App {
         }
 
         // ---- operations: backup saves at once; restore and firmware open their form ----
-        p.label(38.0, 670.0, "OPERATIONS", None);
+        p.label(38.0, 670.0, "ОПЕРАЦИИ", None);
         // VENA's operations: three file-picking keys and the one-click INSTALL VENA key.
         // The last one still asks for a backup and for review — it only skips choosing a file.
         let keys = [
-            (Mode::Backup, "SAVE", "BACKUP", Icon::Backup),
-            (Mode::Restore, "RESTORE", "BACKUP", Icon::Restore),
-            (Mode::Firmware, "INSTALL", "FIRMWARE", Icon::Chip),
-            (Mode::Firmware, "INSTALL", "VENA", Icon::Chip),
+            (Mode::Backup, "СОХРАНИТЬ", "БЭКАП", Icon::Backup),
+            (Mode::Restore, "ВОССТАНОВИТЬ", "БЭКАП", Icon::Restore),
+            (Mode::Firmware, "УСТАНОВИТЬ", "ПРОШИВКА", Icon::Chip),
+            (Mode::Firmware, "УСТАНОВИТЬ", "VENA", Icon::Chip),
         ];
         let gap = 12.0;
         let kw = (853.0 - 3.0 * gap) / 4.0;
@@ -488,11 +488,11 @@ impl eframe::App for App {
         };
         if let Some(mode) = form {
             let fw = mode == Mode::Firmware;
-            p.label(38.0, 772.0, if fw { "FIRMWARE FILE" } else { "BACKUP TO RESTORE" }, None);
+            p.label(38.0, 772.0, if fw { "ФАЙЛ ПРОШИВКИ" } else { "БЭКАП ДЛЯ ВОССТАНОВЛЕНИЯ" }, None);
             let cb = board.r(38.0, 784.0, 170.0, 34.0);
             let (c, h) = clicked("choose", cb);
             key(&p, cb, false, h && active, !active);
-            p.text(123.0, 801.0, Align2::CENTER_CENTER, if fw { "CHOOSE FILE" } else { "CHOOSE BACKUP" }, "cond", 15.0, KEYINK, 1.0);
+            p.text(123.0, 801.0, Align2::CENTER_CENTER, if fw { "ВЫБРАТЬ ФАЙЛ" } else { "ВЫБРАТЬ БЭКАП" }, "cond", 15.0, KEYINK, 1.0);
             if c && active {
                 self.ctl.choose_file(if fw { FileKind::Firmware } else { FileKind::Restore });
             }
@@ -509,16 +509,16 @@ impl eframe::App for App {
                     None => n,
                 })
             };
-            let (txt, col) = match value { Some(v) => (v, INK), None => ("no file chosen".into(), fw::INK_PLACEHOLDER) };
+            let (txt, col) = match value { Some(v) => (v, INK), None => ("файл не выбран".into(), fw::INK_PLACEHOLDER) };
             p.text_fit(236.0, 801.0, &txt, "plex", 15.0, 640.0, col, 0.0);
             // the write's review, OR the other source
             let n = st.plan.as_ref().map(|p| p.count).unwrap_or(0);
             let ready = st.plan.as_ref().is_some_and(|p| p.ready) && st.phase != Phase::Done;
-            let verb = if fw { "FLASH FIRMWARE" } else { "RESTORE BACKUP" };
+            let verb = if fw { "ПРОШИТЬ ПРОШИВКУ" } else { "RESTORE BACKUP" };
             let label = match st.phase {
-                Phase::Working => "WRITING…".to_string(),
+                Phase::Working => "ЗАПИСЬ…".to_string(),
                 _ if ready => format!("{verb} · REVIEW {n} SECTORS"),
-                _ if st.plan.as_ref().is_some_and(|p| p.kind == PlanKind::Write && p.count == 0) => "NOTHING TO WRITE".into(),
+                _ if st.plan.as_ref().is_some_and(|p| p.kind == PlanKind::Write && p.count == 0) => "НЕЧЕГО ЗАПИСЫВАТЬ".into(),
                 _ => verb.into(),
             };
             // restore has one source, CHOOSE BACKUP: its review key takes the whole row
@@ -540,7 +540,7 @@ impl eframe::App for App {
                 let sr = board.r(572.0, 828.0, 319.0, 38.0);
                 let (sc, sh) = clicked("othersource", sr);
                 key(&p, sr, false, sh && active, !active);
-                p.text(731.5, 847.0, Align2::CENTER_CENTER, "INSTALL FROM LIBRARY", "cond", 16.0, KEYINK, 1.0);
+                p.text(731.5, 847.0, Align2::CENTER_CENTER, "УСТАНОВИТЬ ИЗ БИБЛИОТЕКИ", "cond", 16.0, KEYINK, 1.0);
                 if sc && active {
                     self.tab = Tab::Library;
                     self.ctl.load_library();
@@ -552,7 +552,7 @@ impl eframe::App for App {
                     None => "AUTO BACKUP BEFORE EVERY WRITE · THE BOOTLOADER IS KEPT".into(),
                 };
                 p.text(38.0, 880.0, Align2::LEFT_CENTER, &auto_line, "tech", 12.0, DIM, 1.6);
-            } else if checkbox(ui, &p, 38.0, 880.0, "Keep this unit's bootloader (don't restore the boot area)", st.keep_boot, active) {
+            } else if checkbox(ui, &p, 38.0, 880.0, "Сохранить загрузчик устройства (не трогать область загрузки)", st.keep_boot, active) {
                 self.ctl.set_keep_boot(!st.keep_boot);
             }
         }
@@ -560,9 +560,9 @@ impl eframe::App for App {
 
         // ---- transfer progress ----
         // FirmWave Stage pills (Figma Option A): white waiting, cyan now, green with a check when done
-        p.label(38.0, 902.0, "TRANSFER PROGRESS", None);
+        p.label(38.0, 902.0, "ПРОГРЕСС ПЕРЕДАЧИ", None);
         let mut x = 38.0;
-        for (i, name) in ["READ", "BACKUP", "WRITE", "VERIFY"].iter().enumerate() {
+        for (i, name) in ["ЧТЕНИЕ", "БЭКАП", "ЗАПИСЬ", "ПРОВЕРКА"].iter().enumerate() {
             let done = st.stage[i] == Stage::Done;
             let w = p.measure(name, "cond", 13.0, 1.0) + 26.0 + if done { 16.0 } else { 0.0 };
             let fill = match st.stage[i] { Stage::Done => fw::STATUS_OK, Stage::Active => fw::CYAN, Stage::Idle => fw::SURFACE_CARD };
@@ -582,8 +582,8 @@ impl eframe::App for App {
         p.text(470.0, 971.0, Align2::RIGHT_CENTER, &format!("{}%", (st.pct * 100.0) as u32), "tech", 16.0, INK, 0.0);
 
         // ---- log ----
-        p.label(496.0, 902.0, "OPERATION LOG", None);
-        p.text(891.0, 902.0, Align2::RIGHT_CENTER, "CLEAR", "tech", 12.0, DIM, 1.5);
+        p.label(496.0, 902.0, "ЖУРНАЛ ОПЕРАЦИЙ", None);
+        p.text(891.0, 902.0, Align2::RIGHT_CENTER, "ОЧИСТИТЬ", "tech", 12.0, DIM, 1.5);
         if clicked("clearlog", board.r(850.0, 892.0, 42.0, 20.0)).0 && !modal {
             self.ctl.clear_log();
         }
@@ -592,7 +592,7 @@ impl eframe::App for App {
         let clip = painter.with_clip_rect(board.r(506.0, 916.0, 378.0, 92.0));
         let lines: Vec<&String> = st.log.iter().rev().take(4).collect();
         for (i, l) in lines.iter().rev().enumerate() {
-            let col = if l.contains("Refused") || l.contains("error") || l.contains("gone") { WARN } else { INK };
+            let col = if l.contains("Refused") || l.contains("ОТКАЗ") || l.contains("ошибк") || l.contains("отключ") { WARN } else { INK };
             p.note("plex", l);
             clip.text(board.p(508.0, 934.0 + i as f32 * 19.0), Align2::LEFT_CENTER, l.as_str(), board.f("plex", 13.0), col);
         }
@@ -631,7 +631,7 @@ impl App {
         let dev = st.device.as_ref();
         // "old" or "new" from the flash chip's text, "0x856014 (old)"
         let chip = dev.and_then(|d| if d.flash.contains("(new)") { Some("new") } else if d.flash.contains("(old)") { Some("old") } else { None });
-        p.label(38.0, 388.0, "FIRMWARE LIBRARY", Some(891.0));
+        p.label(38.0, 388.0, "БИБИЛИОТЕКА ПРОШИВКИ", Some(891.0));
         // the search: typed text filters the list at once
         // FirmWave Search field (Figma L1): white, a black outline, rounded
         let field = board.r(38.0, 402.0, 296.0, 34.0);
@@ -642,7 +642,7 @@ impl App {
             .frame(egui::Frame::NONE)
             .font(board.f("body", 14.0))
             .text_color(INK)
-            .hint_text(egui::RichText::new("Search name, author, kind").color(fw::INK_PLACEHOLDER).font(board.f("body", 14.0)))
+            .hint_text(egui::RichText::new("Имя, автор, тип").color(fw::INK_PLACEHOLDER).font(board.f("body", 14.0)))
             .desired_width(field.width() - 70.0 * board.s);
         // a child Ui of its own on the board's layer: the view only holds a shared reference
         let mut field_ui = egui::Ui::new(ui.ctx().clone(), ui.id().with("lib-search-ui"),
@@ -668,18 +668,18 @@ impl App {
                 self.lib_first = 0;
             }
         }
-        if checkbox(ui, p, 384.0, 419.0, "This unit only", self.lib_compatible, active) {
+        if checkbox(ui, p, 384.0, 419.0, "Только это устройство", self.lib_compatible, active) {
             self.lib_compatible = !self.lib_compatible;
             self.lib_first = 0;
         }
-        if checkbox(ui, p, 572.0, 419.0, "Betas", self.lib_beta, active) {
+        if checkbox(ui, p, 572.0, 419.0, "Бета-версии", self.lib_beta, active) {
             self.lib_beta = !self.lib_beta;
             self.lib_first = 0;
         }
         let refresh = board.r(774.0, 405.0, 100.0, 28.0);
         let (rc, rh) = clicked("lib-refresh", refresh);
         key(p, refresh, true, rh && active, !active || st.library_loading);
-        p.text(824.0, 419.0, Align2::CENTER_CENTER, "RELOAD", "cond", 15.0, KEYINK, 1.2);
+        p.text(824.0, 419.0, Align2::CENTER_CENTER, "ОБНОВИТЬ", "cond", 15.0, KEYINK, 1.2);
         if rc && active && !st.library_loading {
             self.ctl.load_library();
         }
@@ -709,8 +709,8 @@ impl App {
             p.text(56.0, 490.0, Align2::LEFT_CENTER, "READING THE FIRMWARE LIST…", "tech", 16.0, LAV, 2.0);
         } else if shown.is_empty() {
             let why = if self.lib_favorites && !searching {
-                "No favourites yet: star a firmware with ☆ to find it here.".to_string()
-            } else if !searching { "No firmwares to show: RELOAD, or change the filters above.".to_string() }
+                "Пока нет избранного: отметьте прошивку ☆, чтобы найти её здесь.".to_string()
+            } else if !searching { "Прошивок нет: нажмите ОБНОВИТЬ или измените фильтры.".to_string() }
                 else { format!("Nothing matches \"{}\"{}.", self.lib_query.trim(),
                                if self.lib_compatible || !self.lib_beta { " with these filters: try without them" } else { "" }) };
             p.text(56.0, 490.0, Align2::LEFT_CENTER, &why, "tech", 15.0, DIM, 0.3);
@@ -746,20 +746,20 @@ impl App {
             let nw = p.text_fit(82.0, y + 17.0, &item.name.to_uppercase(), "cond", 18.0, 400.0, INK, 0.6);
             p.text(82.0 + nw + 8.0, y + 18.0, Align2::LEFT_CENTER, &item.version, "plex", 13.0, DIM, 0.0);
             let mut tags = vec![item.kinds.to_uppercase()];
-            if item.beta { tags.push("BETA".into()); }
-            if item.saved { tags.push("SAVED · SHA-256 OK".into()); }
-            if !fits(item) { tags.push("OLDER CHIP ONLY".into()); }
-            if getting { tags.push("DOWNLOADING…".into()); }
+            if item.beta { tags.push("БЕТА".into()); }
+            if item.saved { tags.push("СОХРАНЕНО · SHA-256 ОК".into()); }
+            if !fits(item) { tags.push("ТОЛЬКО ДЛЯ СТАРОЙ МИКРОСХЕМЫ".into()); }
+            if getting { tags.push("СКАЧИВАНИЕ…".into()); }
             if update { tags.push(format!("{} SAVED · NEW {}", item.older.join(", "), item.version)); }
             let room = match (item.saved, item.elsewhere, deletable) { (true, _, _) => 600.0, (_, true, _) => 650.0, (_, _, true) => 520.0, _ => 560.0 };
             p.text_fit(82.0, y + 37.0, &format!("{} · {}", item.byline, tags.join(" · ")), "plex", 12.0, room - 28.0,
                        if fits(item) { DIM } else { BAD }, 0.0);
-            let label = if item.elsewhere { "AUTHOR'S SITE" } else if !fits(item) { "NOT FOR THIS" } else { "INSTALL" };
+            let label = if item.elsewhere { "САЙТ АВТОРА" } else if !fits(item) { "НЕ ДЛЯ ЭТОГО" } else { "УСТАНОВИТЬ" };
             key(p, br, installable, bh && installable, !installable);
             p.text(798.0, y + 25.0, Align2::CENTER_CENTER, label, "cond", 15.0, KEYINK, 1.0);
             if !item.saved && !item.elsewhere {
                 key(p, gr, false, gh && gettable, !gettable);
-                p.text(675.0, y + 25.0, Align2::CENTER_CENTER, if getting { "…" } else if update { "UPDATE" } else { "GET" }, "cond", 15.0, KEYINK, 1.0);
+                p.text(675.0, y + 25.0, Align2::CENTER_CENTER, if getting { "…" } else if update { "ОБНОВИТЬ" } else { "СКАЧАТЬ" }, "cond", 15.0, KEYINK, 1.0);
                 if gc && gettable {
                     self.ctl.library_get(item.id.clone());
                 }
@@ -791,14 +791,14 @@ impl App {
         if hidden > 0 {
             // an orange pill (Figma L1): what the filters hide is said, never silently lost
             let t = format!("{hidden} MORE HIDDEN BY {}", match (self.lib_favorites, self.lib_compatible, self.lib_beta) {
-                (true, false, true) => "FAVOURITES", (false, true, true) => "THIS UNIT ONLY",
-                (false, false, false) => "BETAS OFF", _ => "THE FILTERS" });
+                (true, false, true) => "ИЗБРАННОЕ", (false, true, true) => "ТОЛЬКО ЭТО УСТРОЙСТВО",
+                (false, false, false) => "БЕТЫ ВЫКЛЮЧЕНЫ", _ => "ФИЛЬТРЫ" });
             let w = p.measure(&t, "tech", 11.0, 0.6) + 20.0;
             p.pill(board.r(891.0 - w, 443.0, w, 20.0), fw::STATUS_WARN, 10.0, 2.0, 0.0);
             p.text(891.0 - w / 2.0, 453.0, Align2::CENTER_CENTER, &t, "tech", 11.0, INK, 0.6);
         }
-        let note = if dev.is_none() { "GET downloads for later. INSTALL checks the FM-1 first, then opens the review." }
-                   else { "INSTALL opens the firmware's review: nothing is written before WRITE." };
+        let note = if dev.is_none() { "СКАЧАТЬ сохраняет на потом. УСТАНОВИТЬ сначала проверяет FM-1 и открывает обзор." }
+                   else { "УСТАНОВИТЬ открывает обзор: запись начнётся только после ЗАПИСАТЬ." };
         p.text_fit(38.0, 978.0, &format!("{note}  {}", st.library_note), "body", 13.0, 853.0, DIM, 0.0);
         p.text(38.0, 998.0, Align2::LEFT_CENTER, crate::library::ATTRIBUTION, "body", 13.0, DIM, 0.0);
     }
@@ -815,23 +815,23 @@ impl App {
         let tested = d.flash.contains("(old)") || d.flash.contains("(new)") || smk;
         // (name, passed, what it says, action label, action)
         let checks: [(&str, bool, String, Option<(&str, u8)>); 4] = [
-            ("RECOVERY", open,
-             if open { format!("m-bootloader · {rec}: download mode · {menu}: menu") }
-             else if stock { "stock bootloader: no recovery from the keys".into() }
+            ("ВОССТАНОВЛЕНИЕ", open,
+             if open { format!("m-bootloader: {rec} — режим загрузки; {menu} — меню") }
+             else if stock { "штатный загрузчик: восстановление кнопками недоступно".into() }
              else { format!("bootloader {}", d.bootloader) },
-             if stock { Some(("INSTALL", 1)) } else { None }),
-            ("BACKUP", st.backup_saved.is_some() || !st.backups.is_empty(),
+             if stock { Some(("УСТАНОВИТЬ", 1)) } else { None }),
+            ("БЭКАП", st.backup_saved.is_some() || !st.backups.is_empty(),
              match (&st.backup_saved, st.backups.len()) {
-                 (Some(n), _) => format!("saved this session · {n}"),
-                 (None, 1) => format!("on disk · {}", st.backups[0].name),
+                 (Some(n), _) => format!("сохранён в этой сессии · {n}"),
+                 (None, 1) => format!("на диске · {}", st.backups[0].name),
                  (None, n) if n > 1 => format!("{n} on disk in Documents\\VENA\\backups"),
-                 _ => "none yet: SAVE BACKUP first".into(),
+                 _ => "пока нет: сначала СОХРАНИТЬ БЭКАП".into(),
              },
-             if st.backup_saved.is_some() || !st.backups.is_empty() { None } else { Some(("SAVE", 2)) }),
-            ("FIRMWARE", d.app_ok,
+             if st.backup_saved.is_some() || !st.backups.is_empty() { None } else { Some(("СОХРАНИТЬ", 2)) }),
+            ("ПРОШИВКА", d.app_ok,
              if d.app_ok { format!("{} · checks OK", d.firmware_shown()) } else { format!("{}: reinstall it from LIBRARY", d.app) },
              None),
-            ("CHIP", d.chip_key_ok && tested,
+            ("МИКРОСХЕМА", d.chip_key_ok && tested,
              format!("chip key {}{} · flash {}{}", d.chip_key, if d.chip_key_ok { "" } else { " damaged" },
                      d.flash, if tested { "" } else { ": untested with m-bootloader" }),
              None),
@@ -839,8 +839,8 @@ impl App {
         let need = checks.iter().filter(|c| !c.1).count();
         // FirmWave Safety check (Figma Option A): a white card; each check a green box with a tick, or an
         // orange box with "!" and the yellow key that fixes it
-        p.label(938.0, 836.0, "SAFETY CHECK", None);
-        let t = if need == 0 { "ALL CLEAR".to_string() } else { format!("{need} NEED ATTENTION") };
+        p.label(938.0, 836.0, "ПРОВЕРКА БЕЗОПАСНОСТИ", None);
+        let t = if need == 0 { "ВСЁ ЧИСТО".to_string() } else { format!("{need} ТРЕБУЕТ ВНИМАНИЯ") };
         let tw = p.measure(&t, "tech", 11.0, 0.6) + 22.0;
         p.pill(board.r(1500.0 - tw, 826.0, tw, 20.0), if need == 0 { fw::STATUS_OK } else { fw::STATUS_WARN }, 10.0, 2.0, 0.0);
         p.text(1500.0 - tw / 2.0, 836.0, Align2::CENTER_CENTER, &t, "tech", 11.0, INK, 0.6);
@@ -871,7 +871,7 @@ impl App {
     fn flash_map(&mut self, ui: &egui::Ui, p: &Painter, st: &Shared) {
         let (board, s, painter) = (p.b, p.b.s, p.p);
         let dev = st.device.as_ref();
-        p.label(938.0, 148.0, "FLASH MAP", Some(1310.0));
+        p.label(938.0, 148.0, "КАРТА ФЛЕША", Some(1310.0));
         let hovered_now = st.device.is_some() && ui.rect_contains_pointer(board.r(938.0, 170.0, 562.0, 570.0));
         if !hovered_now {
             p.text(1500.0, 148.0, Align2::RIGHT_CENTER, "1 MiB = 256 × 4 KiB", "tech", 15.0, LAV, 1.0);
@@ -973,12 +973,12 @@ impl App {
         }
         let n = st.marks.len();
         let marks: Vec<(Color32, Option<Color32>, String)> = if writing {
-            vec![(hex(0xb7fff0), None, "WRITTEN".into()), (NOW, None, "NOW".into()),
-                 (hex(0x26302d), Some(hex(0x4f6a62)), "PENDING".into()), (hex(0x8ff5df), Some(hex(0x2c8f78)), "VERIFIED".into())]
+            vec![(hex(0xb7fff0), None, "ЗАПИСАНО".into()), (NOW, None, "СЕЙЧАС".into()),
+                 (hex(0x26302d), Some(hex(0x4f6a62)), "ОЖИДАНИЕ".into()), (hex(0x8ff5df), Some(hex(0x2c8f78)), "VERIFIED".into())]
         } else if st.phase == Phase::Done && n > 0 {
             vec![(hex(0x8ff5df), Some(hex(0x2c8f78)), format!("WRITTEN AND VERIFIED · {n}"))]
         } else if n > 0 {
-            vec![(Color32::TRANSPARENT, Some(hex(0xf4efe4)), format!("WILL CHANGE · {n}")), (hex(0x3b4a45), None, "UNTOUCHED".into())]
+            vec![(Color32::TRANSPARENT, Some(hex(0xf4efe4)), format!("ИЗМЕНИТСЯ · {n}")), (hex(0x3b4a45), None, "НЕ ТРОНУТО".into())]
         } else {
             vec![]
         };
@@ -995,7 +995,7 @@ impl App {
             x += 26.0 + w + 28.0;
         }
         if marks.is_empty() && dev.is_some() {
-            let t = if st.mode == Mode::Backup { "A backup reads all 256 sectors" } else { "Nothing marked: choose a firmware to see what changes" };
+            let t = if st.mode == Mode::Backup { "Бэкап читает все 256 секторов" } else { "Ничего не отмечено: выберите прошивку, чтобы увидеть изменения" };
             p.text(954.0, 795.0, Align2::LEFT_CENTER, t, "cond", 14.0, INK, 0.3);
         }
         if let (Some(i), Some(_)) = (hovered, dev) {
@@ -1019,16 +1019,16 @@ impl App {
         // the dialogs' own titles and keys (Figma: Notificações, side by side)
         let chip = st.device.as_ref().map(|d| d.flash_label.split(" · ").next().unwrap_or("").to_string()).unwrap_or_default();
         let alert_title = match &st.alert {
-            Some((_, t)) if t.contains("is now protected with m-bootloader") => format!("m-bootloader {} INSTALLED", st.open_version),
-            Some((_, t)) if t.ends_with("Restarting the FM-1…") => "RESTARTING FM-1".into(),
-            Some((_, t)) if t.contains("didn't show up on USB within 60 seconds") => "CHECK FM-1 DISPLAY".into(),
+            Some((_, t)) if t.contains("теперь защищён m-bootloader") => format!("m-bootloader {} INSTALLED", st.open_version),
+            Some((_, t)) if t.ends_with("Restarting the FM-1…") => "ПЕРЕЗАПУСК FM-1".into(),
+            Some((_, t)) if t.contains("не появился на USB в течение 60 секунд") => "ПРОВЕРИТЬ ЭКРАН FM-1".into(),
             // Figma scenario 11: the firmware by the name it was chosen by
-            Some((_, t)) if t.contains("restarted and is running") => match (st.mode, st.file(FileKind::Firmware)) {
+            Some((_, t)) if t.contains("перезапущен и работает") => match (st.mode, st.file(FileKind::Firmware)) {
                 (Mode::Firmware, Some(f)) => format!("{} RUNNING", f.trim_end_matches(".fwsc").to_uppercase()),
                 _ => "FIRMWARE RUNNING".into(),
             },
             Some((_, t)) if t.starts_with("Backup saved") => "Backup saved".into(),
-            Some((_, t)) if t.contains("older flash chip") => format!("WARNING: NEW {chip} CHIP"),
+            Some((_, t)) if t.contains("older flash chip") => format!("ВНИМАНИЕ: НОВАЯ МИКРОСХЕМА {chip}"),
             _ => String::new(),
         };
         let boot_key = format!("INSTALL M-BOOTLOADER {}", st.open_version);
@@ -1038,12 +1038,12 @@ impl App {
         let restore_name = st.file(FileKind::Restore).unwrap_or_default();
         let restore_time = st.backups.iter().find(|b| b.name == restore_name).map(|b| b.time.clone());
         let review_title = match st.mode {
-            Mode::Firmware => format!("Install {fw_name}?"),
+            Mode::Firmware => format!("Установить {fw_name}?"),
             Mode::Restore => match &restore_time {
-                Some(t) => format!("Restore the backup of {t}?"),
+                Some(t) => format!("Восстановить бэкап {t}?"),
                 None => format!("Restore {restore_name}?"),
             },
-            _ => "REVIEW".into(),
+            _ => "ОБЗОР".into(),
         };
         let review_line = match &st.plan {
             Some(p) if fw_review => format!("INSTALL {fw_name} · {} FLASH MEMORY SECTORS", p.count),
@@ -1055,29 +1055,29 @@ impl App {
             Mode::Firmware => format!("INSTALL {}", st.file(FileKind::Firmware).unwrap_or_default().trim_end_matches(".fwsc").to_uppercase()),
             Mode::Bootloader => boot_key.clone(),
             Mode::Restore => "RESTORE BACKUP".into(),
-            _ => format!("WRITE {} SECTORS", st.plan.as_ref().map(|p| p.count).unwrap_or(0)),
+            _ => format!("ЗАПИСАТЬ {} СЕКТОРОВ", st.plan.as_ref().map(|p| p.count).unwrap_or(0)),
         };
         // an alert from the controller wins over the user's dialogs
         let (title, body, keys): (&str, Vec<(String, Color32)>, Vec<(&str, u8)>) = if let Some((kind, text)) = &st.alert {
             let (t, c) = match kind {
                 _ if !alert_title.is_empty() => (alert_title.as_str(), if *kind == AlertKind::Done { MINT } else { BAD }),
-                AlertKind::Done => ("DONE", MINT),
-                AlertKind::Refused => ("REFUSED", BAD),
-                AlertKind::Error => ("ERROR", BAD),
+                AlertKind::Done => ("ГОТОВО", MINT),
+                AlertKind::Refused => ("ОТКАЗАНО", BAD),
+                AlertKind::Error => ("ОШИБКА", BAD),
             };
             let mut t2 = text.clone();
             if let Some(f) = t2.get_mut(0..1) { f.make_ascii_uppercase(); }
             (t, t2.split('\n').map(|l| (l.to_string(), c)).collect(), vec![("OK", 1)])
         } else if let Some(text) = &st.how_to {
-            ("Manual Action: put FM-1 in Download Mode", text.split('\n').map(|l| (l.to_string(), INK)).collect(), vec![("CANCEL", 12)])
+            ("Manual Action: put FM-1 in Download Mode", text.split('\n').map(|l| (l.to_string(), INK)).collect(), vec![("ОТМЕНА", 12)])
         } else if let (Some(menu_key), Dialog::None) = (st.suggest_boot, &self.dialog) {
-            ("INSTALL M-BOOTLOADER?", vec![
+            ("УСТАНОВИТЬ M-BOOTLOADER?", vec![
                 ("This unit has M-VAVE's stock bootloader. We recommend installing m-bootloader: if a firmware ever \
                   fails to start, you can still reinstall one without buying extra hardware to force download mode.".into(), INK),
-                (format!("For its recovery menu, hold {menu_key} while switching the unit on."), INK),
+                (format!("Для меню восстановления удерживайте {menu_key} при включении."), INK),
                 ("Only the bootloader is replaced. You review the change before anything is written, and a full \
                   backup is saved first.".into(), DIM),
-            ], vec![("NO", 6), ("YES", 5)])
+            ], vec![("NO", 6), ("ДА", 5)])
         } else {
             match self.dialog {
                 Dialog::None => return,
@@ -1093,8 +1093,8 @@ impl App {
                         Some(n) => format!("Backup of this session: {n}; everything written is read back and verified."),
                         None => "A full backup of the unit is saved first; everything written is read back and verified.".into(),
                     }, MINT));
-                    b.push(("Do not unplug or switch off the unit while it writes.".into(), BAD));
-                    (review_title.as_str(), b, vec![("CANCEL", 0), ("WRITE", 2)])
+                    b.push(("Не отключайте и не выключайте устройство во время записи.".into(), BAD));
+                    (review_title.as_str(), b, vec![("ОТМЕНА", 0), ("ЗАПИСЬ", 2)])
                 }
                 Dialog::TwoStep => {
                     if !st.plan.as_ref().is_some_and(|p| p.ready && st.phase == Phase::Ready) {
@@ -1105,7 +1105,7 @@ impl App {
                     let fw = st.file(FileKind::Firmware).unwrap_or_default();
                     // Figma: scenario 5 (46:466)
                     let (unit, rec) = if key == "SEQ PLAY" { ("SMK-37", "SEQ REC") } else { ("FM-1", "REC") };
-                    ("STOCK BOOTLOADER DETECTED: REPLACE IT WITH M-BOOTLOADER (2-STEPS)", vec![
+                    ("ОБНАРУЖЕН ШТАТНЫЙ ЗАГРУЗЧИК: ЗАМЕНИТЕ НА M-BOOTLOADER (2 ШАГА)", vec![
                         (format!("This {unit} has M-VAVE's stock bootloader. If the new firmware does not start, only a \
                                   hardware accessory enables the {unit} to enter Download Mode. The recommendation is to \
                                   replace the stock bootloader with m-bootloader."), INK),
@@ -1119,14 +1119,14 @@ impl App {
                         (format!("Step 2 · The app shows the {} confirmation box. It only installs the firmware with \
                                   your authorization.", fw.trim_end_matches(".fwsc")), MINT),
                         (String::new(), INK),
-                        ("Each step is reviewed, backed up first and verified, as any write.".into(), DIM),
-                    ], vec![("CANCEL", 0), ("SKIP M-BOOTLOADER", 10), (boot_key.as_str(), 11)])
+                        ("Каждый шаг проверяется, сначала делается бэкап и всё подтверждается, как при любой записи.".into(), DIM),
+                    ], vec![("ОТМЕНА", 0), ("ПРОПУСТИТЬ M-BOOTLOADER", 10), (boot_key.as_str(), 11)])
                 }
-                Dialog::Delete(_, ref name, ref versions) => ("DELETE FROM THIS COMPUTER?", vec![
-                    (format!("Deletes the downloaded {name} ({versions}) from this computer."), INK),
+                Dialog::Delete(_, ref name, ref versions) => ("УДАЛИТЬ С ЭТОГО КОМПЬЮТЕРА?", vec![
+                    (format!("Удаляет скачанную {name} ({versions}) с этого компьютера."), INK),
                     ("The unit is not touched. GET downloads it again, with its SHA-256 checked.".into(), DIM),
-                ], vec![("CANCEL", 0), ("DELETE", 9)]),
-                Dialog::About => ("ABOUT", vec![
+                ], vec![("ОТМЕНА", 0), ("DELETE", 9)]),
+                Dialog::About => ("О ПРОГРАММЕ", vec![
                     (format!("VENA-Flash {}: back up, restore and reinstall the firmware of the M-VAVE FM-1 \
                               through the chip's USB download mode, and install m-bootloader.",
                              env!("CARGO_PKG_VERSION")), INK),
@@ -1137,10 +1137,10 @@ impl App {
                     ("Bootloader and flash loader: m-bootloader (MIT). Protocol after jl-uboot-tool by \
                       kagaimiq (MIT). Fonts: Barlow (OFL), Space Mono and IBM Plex Mono (OFL).".into(), DIM),
                     (String::new(), INK),
-                    ("Unofficial: not affiliated with M-VAVE or JieLi.".into(), DIM),
+                    ("Неофициально: не связано с M-VAVE или JieLi.".into(), DIM),
                     (String::new(), INK),
                     ("Questions and bug reports: the VENA repository, not FirmWave's or M-Flasher's.".into(), INK),
-                ], vec![("GITHUB", 7), ("CLOSE", 0)]),
+                ], vec![("GITHUB", 7), ("ЗАКРЫТЬ", 0)]),
                 Dialog::Model => {
                     let mut b = vec![
                         ("The model could not be identified for certain. Writing the wrong model's firmware or".to_string(), INK),
@@ -1148,7 +1148,7 @@ impl App {
                     ];
                     let ev = st.device.as_ref().map(|d| d.evidence.clone()).unwrap_or_default();
                     b.extend(ev.into_iter().map(|e| (format!("· {e}"), DIM)));
-                    ("WHICH MODEL IS THIS?", b, vec![("CANCEL", 0), ("FM-1", 3), ("SMK-37", 4)])
+                    ("КАКАЯ ЭТО МОДЕЛЬ?", b, vec![("ОТМЕНА", 0), ("FM-1", 3), ("SMK-37", 4)])
                 }
             }
         };

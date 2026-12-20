@@ -23,6 +23,9 @@ VENA rebrand. Upstream source and docs: `README-UPSTREAM.md`; licence: `LICENSE`
   opens the write's review in one click. It still refuses to run before a
   backup in `Documents\VENA\backups` and still asks for confirmation — only file
   picking is skipped;
+- the window speaks Russian (buttons, tabs, dialogs, log) and uses Oswald (OFL,
+  `assets/Oswald-OFL.txt`) — a condensed pixel-ish sans with Cyrillic, in VENA's
+  bright collage palette;
 - the window is the bright collage of `docs/VENA-UI-SPEC.md`, kept legible:
   bone ground, black type, an acid LCD with blue letters, acid/magenta/violet
   sticker keys (the VENA one blood), blood 2 px rails, square corners, Barlow

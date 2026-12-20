@@ -4,7 +4,10 @@ VENA 2.0 — это MONO2K, пересобранный под имя и стил
 64 шага с параметрическими локами, триггерными условиями и рэтчетами, шина LO-FI и четыре
 фабричных партитуры: **CIRCUIT**, **TIDE**, **SUSPEND**, **LANTERN**. Звук, движок, пресеты и
 платформа целиком взяты из [MONO2K](https://github.com/InigoHernandez/mono2k); от VENA остались
-имя, заставка, палитра (кость/ granule black/ кровь), череп и установщик.
+имя, заставка, палитра (кость/гранжевый чёрный/кровь), череп и установщик.
+Заставка VENA анимированная: VHS-разрыв, череп с трещинами и выбитым зубом,
+marquee, мигающая кислота; внутренние страницы и все 64 шага — от MONO2K.
+Окно `VENA-Flash.exe` говорит по-русски.
 
 **Статус:** прошивка собирается и проходит host-проверку; **на реальном FM-1 2.0 ещё не
 проверялась**. VENA 1.0.2, которую ты уже поставил, остаётся в `releases/` как рабочая версия.
@@ -53,14 +56,15 @@ VENA 2.0 — это MONO2K, пересобранный под имя и стил
 
 ## Сборка
 
-WSL (пути к JieLi-тулчейну и AC79 SDK как в твоём окружении):
+WSL/Linux (`JIELI_TOOLCHAIN` — JieLi clang 4.0.1 для pi32v2, `AC79_SDK` — AC79NN SDK;
+их ставит `tools/setup_toolchain.sh`):
 
 ```sh
-cd /mnt/d/NEUDALIT/opencode/vena-app
-export JIELI_TOOLCHAIN=/mnt/d/NEUDALIT/opencode/fm1-analmech/.toolchain/jieli/jieli-linux-toolchains-20260730.1
-export AC79_SDK=/mnt/d/NEUDALIT/opencode/fm1-analmech/.toolchain/ac79-sdk
+cd vena-app
+export JIELI_TOOLCHAIN=/path/to/jieli-linux-toolchains-20260730.1
+export AC79_SDK=/path/to/fw-AC79_AIoT_SDK
 export JIELI_DOCKER=0
-python tools/fm1/build.py --release 2.0     # build/fm1/vena-usb-2.0.fwsc
+python3 tools/fm1/build.py --release 2.0     # build/fm1/vena-usb-2.0.fwsc
 cc -O2 -Ifirmware/src -Ifirmware/gen -o build/host/m2k_host host/m2k_host.c -lm
 build/host/m2k_host build/host
 ```
