@@ -575,6 +575,7 @@ static void app_init(void)
     bench();
 #else
     vena_boot();                       /* VENA's own plate; the core's MONO2K splash is compiled out */
+    screen_all = 1;                    /* the plate was blitted straight to the panel: resend every column */
 #endif
     m2k_init(fm1_ticks());
     store_load();                               /* the factory's bank stays when there is none */
